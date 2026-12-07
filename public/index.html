@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Connect your phone and computer with BHADEX CONNECT.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <title>BHADEX CONNECT — One platform. Two devices.</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="BHADEX CONNECT home">
+        <span class="brand-mark">B</span>
+        <span>BHADEX <small>CONNECT</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link active" href="#overview"><span>⌂</span> Overview</a>
+        <a class="nav-link" href="#connect"><span>⌁</span> Connect devices</a>
+        <a class="nav-link" href="#files"><span>▤</span> File transfer</a>
+        <a class="nav-link" href="#mirror"><span>▣</span> Screen mirroring</a>
+        <a class="nav-link" href="#calls"><span>◉</span> Phone calls</a>
+        <a class="nav-link" href="#messages"><span>▱</span> Messages</a>
+        <a class="nav-link" href="#media"><span>▷</span> Audio & video</a>
+        <a class="nav-link" href="#remote"><span>⌘</span> Remote control</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="status-dot"></span><div><b>Privacy first</b><small>Connections require approval</small></div></div>
+        <div class="user-chip"><div class="avatar">G</div><div><b>Guest workspace</b><small>Account setup coming later</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+        <div class="crumb">Workspace <span>/</span> Overview</div>
+        <div class="top-actions">
+          <span class="network-pill"><i></i><span id="networkStatus">Checking connection</span></span>
+          <button class="icon-btn" id="helpBtn" aria-label="Help">?</button>
+        </div>
+      </header>
+
+      <section class="welcome">
+        <div>
+          <div class="eyebrow">YOUR DEVICES, WORKING TOGETHER</div>
+          <h1>One platform.<br><em>Two devices.</em></h1>
+          <p>Connect your phone and computer to share, communicate and work across screens.</p>
+          <div class="welcome-actions">
+            <a class="primary-btn" href="#connect">＋ Connect a device</a>
+            <a class="secondary-btn" href="#how-it-works">How it works</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="device phone"><div class="phone-speaker"></div><div class="phone-screen"><span>✦</span><b>PHONE</b><small>Ready to pair</small></div></div>
+          <div class="device laptop"><div class="laptop-screen"><div class="screen-glow">B</div><b>PC</b><small>Ready to pair</small></div><div class="laptop-base"></div></div>
+          <div class="connection-line"></div>
+        </div>
+      </section>
+
+      <section class="section" id="connect">
+        <div class="section-heading"><div><div class="eyebrow">GET STARTED</div><h2>Connect your devices</h2><p>Choose how your phone and computer will communicate.</p></div><span class="tag">No app download required</span></div>
+        <div class="connect-grid">
+          <article class="connect-card featured">
+            <div class="card-icon">⌗</div><div class="card-kicker">QUICK PAIRING</div><h3>Pair with a code</h3>
+            <p>Use a short pairing code or QR workflow when the connection service is available.</p>
+            <button class="outline-btn" id="pairBtn">Start pairing <span>→</span></button>
+          </article>
+          <article class="connect-card">
+            <div class="card-icon">⌁</div><div class="card-kicker">LOCAL CONNECTION</div><h3>Same Wi-Fi</h3>
+            <p>Connect both devices to the same Wi-Fi network, including a network without internet.</p>
+            <span class="availability"><i></i> Local mode planned</span>
+          </article>
+          <article class="connect-card">
+            <div class="card-icon">◉</div><div class="card-kicker">PHONE HOTSPOT</div><h3>Use phone hotspot</h3>
+            <p>Join your phone's hotspot from the PC to create a local network between devices.</p>
+            <span class="availability"><i></i> Hotspot mode planned</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-heading"><div><div class="eyebrow">YOUR TOOLKIT</div><h2>Everything in one workspace</h2><p>Choose a tool after your devices have been paired.</p></div></div>
+        <div class="feature-grid">
+          <article class="feature-card" id="files"><span>▤</span><div><h3>File transfer</h3><p>Share photos, videos and documents with approval.</p></div><b>01</b></article>
+          <article class="feature-card" id="mirror"><span>▣</span><div><h3>Screen mirroring</h3><p>View a shared screen where browser support allows.</p></div><b>02</b></article>
+          <article class="feature-card" id="calls"><span>◉</span><div><h3>Phone calls</h3><p>Call notifications and audio routing where supported.</p></div><b>03</b></article>
+          <article class="feature-card" id="messages"><span>▱</span><div><h3>Messages</h3><p>Message sharing through supported, authorized methods.</p></div><b>04</b></article>
+          <article class="feature-card" id="media"><span>▷</span><div><h3>Audio & video</h3><p>Share media between connected devices.</p></div><b>05</b></article>
+          <article class="feature-card" id="remote"><span>⌘</span><div><h3>Remote control</h3><p>Permission-based controls for supported browser sessions.</p></div><b>06</b></article>
+        </div>
+      </section>
+
+      <section class="section how-section" id="how-it-works">
+        <div class="section-heading"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>How it works</h2></div></div>
+        <div class="steps">
+          <div><span>1</span><h3>Open BHADEX CONNECT</h3><p>Open the website on both devices.</p></div>
+          <div><span>2</span><h3>Choose a connection</h3><p>Use online pairing or a supported local network method.</p></div>
+          <div><span>3</span><h3>Approve the request</h3><p>Confirm the connection and grant only the permissions you need.</p></div>
+          <div><span>4</span><h3>Start sharing</h3><p>Use the tools that your devices and browsers support.</p></div>
+        </div>
+      </section>
+
+      <footer><a class="brand footer-brand" href="/"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a><span>Private connections. Your permission. Your control.</span><span>© <span id="year"></span> BHADEX CONNECT</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="card-icon">⌗</div><div class="eyebrow">DEVICE PAIRING</div>
+      <h2 id="modalTitle">Pairing is coming next</h2>
+      <p>The website foundation is ready. Real pairing needs the signaling and local-network connection services, which we'll add in Stage 2.</p>
+      <button class="primary-btn" id="gotIt">Got it</button>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
