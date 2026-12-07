@@ -1,0 +1,11 @@
+{
+  "name": "BHADEX CONNECT",
+  "short_name": "BHADEX CONNECT",
+  "description": "Connect your phone and computer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090d18",
+  "theme_color": "#090d18",
+  "icons": []
+}
