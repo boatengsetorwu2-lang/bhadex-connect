@@ -73,6 +73,26 @@
           <video id="remoteMedia" class="remote-screen" autoplay playsinline controls aria-label="Live camera and microphone from the other device"></video>
           <p class="transfer-note">The browser will ask for camera and microphone permission. Sharing is one-way from the device that created the pairing code. Use Stop sharing to end it. This does not route cellular phone calls.</p>
         </div>
+
+        <div class="transfer-panel" id="remoteControlPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">APPROVAL-BASED CONTROL</div><h3>Remote workspace</h3><p>Allow the paired device to type into this shared note and place a pointer in the workspace below.</p></div><span class="transfer-lock" id="remoteConnection">PAIR FIRST</span></div>
+          <div class="remote-permission-row">
+            <label class="remote-permission"><input type="checkbox" id="allowRemoteControl" disabled> Allow the other device to control this workspace</label>
+            <span id="remotePermissionStatus" class="transfer-status">Only the host can grant permission.</span>
+          </div>
+          <label class="remote-label" for="sharedWorkspace">Shared workspace note</label>
+          <textarea id="sharedWorkspace" rows="5" maxlength="3000" placeholder="This is a shared note area. The paired device can add text here only when you allow control."></textarea>
+          <div class="remote-workspace" id="remoteWorkspace" tabindex="0" role="group" aria-label="Shared pointer workspace">
+            <span class="remote-workspace-hint">Shared pointer area — tap or click here from the other device</span>
+            <span class="remote-pointer" id="remotePointer" hidden></span>
+          </div>
+          <div class="remote-guest-controls" id="remoteGuestControls" hidden>
+            <label class="remote-label" for="remoteTextInput">Send text to the host's shared note</label>
+            <div class="remote-compose"><input id="remoteTextInput" type="text" maxlength="300" placeholder="Type a short note…" autocomplete="off"><button class="primary-btn" id="sendRemoteText" type="button">Send text</button></div>
+            <p class="transfer-note">When permission is enabled, tap the pointer area to send a pointer position. Text is inserted only in the shared note above.</p>
+          </div>
+          <p class="transfer-note">This does not control the device's desktop, apps, files, settings, or operating system. The host can turn permission off at any time.</p>
+        </div>
         <div class="transfer-panel chat-panel" id="chatPanel">
           <div class="transfer-panel-heading"><div><div class="eyebrow">DEVICE MESSAGING</div><h3>Messages</h3><p>Send text between your approved phone and computer while both are connected.</p></div><span class="transfer-lock" id="chatConnection">PAIR FIRST</span></div>
           <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
