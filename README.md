@@ -158,3 +158,12 @@ Browser security boundaries still apply: nearby discovery, carrier-call access, 
 ## BHADEX FUTURE LAB — five original concepts
 
 The dashboard includes a Future Lab section with five original product concepts: **BHADEX TIME MACHINE** (named workspace snapshots and restore), **BHADEX DEVICE FUSION** (assign connected devices coordinated roles), **BHADEX DIGITAL PORTAL** (temporary shared drop-zone), **BHADEX DEVICE BRAIN** (capability-aware task recommendations), and **BHADEX LIVING NETWORK** (live device-role/session-health map with recovery suggestions). These are roadmap concepts, not released functionality. Each is explicitly labelled Concept · Planned in the UI. Their design must respect browser permissions, user approval, and platform limitations; they do not imply unrestricted OS or storage access.
+
+
+## BHADEX LIVE CAM — save recordings on the receiving PC
+
+The PC viewer now has its own **Record on this PC** control. After the phone has started sharing its camera and the PC is receiving the live video, the PC user can start and stop a recording of the incoming WebRTC media stream. When recording stops, the PC browser creates a local WebM file and provides a download link so the user can save it on that computer. The recording is not uploaded to the app server. The PC browser tab must remain open while recording; available codecs and MediaRecorder support vary by browser. The phone-side local recording remains available as a separate option.
+
+## BHADEX NEXT DIMENSION — ideas 71–75
+
+The dashboard adds five roadmap concepts: **BHADEX HOLOSPACE** (multi-panel PC control room), **BHADEX TELEPORT** (move selected workspace context between devices), **BHADEX SHADOW DEVICE** (live capability and session status card), **BHADEX EYES EVERYWHERE** (approved multi-camera wall), and **BHADEX MISSION CONTROL** (visual multi-device workflow builder). All five are labelled Concept · Planned. The current signaling server still supports one guest per pairing room, so multi-camera and multi-device operation require a future architecture upgrade. Camera access must remain explicit and approved by each device owner.
