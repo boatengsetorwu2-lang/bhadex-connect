@@ -85,3 +85,10 @@ Do not describe a feature as operational until it has been tested on the target 
 - Optional browser notifications require the user to grant notification permission.
 - Offline local mode currently supports file transfer only. Online mode remains required for the existing cloud-paired messaging, screen sharing, camera and microphone sharing.
 - A website cannot intercept cellular calls, read private phone messages automatically, or take over the operating system. Those features require operating-system or carrier-supported services and permissions.
+
+
+### Offline QR pairing
+
+The offline pairing panel now generates a QR code for the WebRTC offer and answer. On the first device, create an offer and display its QR. On the second device, scan that QR, apply the captured connection data, then show the answer QR. Scan the answer on the first device and apply it. A manual copy/paste fallback remains available. The QR generator is bundled locally and included in the service-worker app shell, so QR creation does not require a CDN or internet access after the app shell has been cached. QR scanning depends on browser support for `BarcodeDetector` and camera permission; unsupported browsers can use the manual fallback. Both devices must share the same Wi-Fi or phone hotspot. Browser and network restrictions can still prevent a direct local WebRTC connection.
+
+The bundled QR generator is MIT-licensed; see `public/QR-LIBRARY-LICENSE.txt`.
