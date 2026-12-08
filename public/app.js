@@ -765,13 +765,65 @@ $("#copyCodeBtn").addEventListener("click", async () => {
 });
 
 $("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-document.querySelectorAll(".nav-link").forEach(link => {
-  link.addEventListener("click", () => {
-    document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
-    link.classList.add("active");
-    $("#sidebar").classList.remove("open");
+const PAGE_ALIASES = {
+  overview: "overview", connect: "connect", files: "files", fileTransferPanel: "files",
+  mirror: "screen", screenMirrorPanel: "screen", screen: "screen",
+  calls: "tools", features: "tools", tools: "tools",
+  messages: "messages", chatPanel: "messages",
+  media: "live-cam", mediaPanel: "live-cam", "live-cam": "live-cam",
+  remote: "remote", remoteControlPanel: "remote",
+  offline: "offline", offlinePanel: "offline",
+  history: "history", historyPanel: "history",
+  innovation: "innovations", innovation20: "innovations", innovation30Grid: "innovations", innovations: "innovations",
+  futureLab: "future-lab", "future-lab": "future-lab",
+  nextDimension: "next-dimension", "next-dimension": "next-dimension",
+  "how-it-works": "help", help: "help"
+};
+function renderWorkspacePage(route, push = false) {
+  const requested = (route || "overview").replace(/^#/, "");
+  const page = PAGE_ALIASES[requested] || "overview";
+  document.body.dataset.page = page;
+  const activeHref = page === "live-cam" ? "#live-cam" : page === "remote" ? "#remote" : page === "screen" ? "#screen" : page === "messages" ? "#messages" : page === "future-lab" ? "#future-lab" : page === "next-dimension" ? "#next-dimension" : page === "innovations" ? "#innovations" : page === "tools" ? "#files" : "#" + page;
+  document.querySelectorAll(".nav-link").forEach(link => link.classList.toggle("active", link.getAttribute("href") === activeHref));
+  const pageTitles = {
+    overview:"Overview",connect:"Connect devices",files:"File transfer",screen:"Screen mirroring",
+    tools:"Device tools",messages:"Messages","live-cam":"Live camera",remote:"Remote workspace",
+    offline:"Offline connection",history:"Activity history",innovations:"Innovations",
+    "future-lab":"Future Lab","next-dimension":"Next Dimension",help:"How it works"
+  };
+  const crumb = $(".crumb");
+  if (crumb) crumb.innerHTML = 'Workspace <span>/</span> ' + pageTitles[page];
+  document.querySelectorAll(".main > .welcome, .main > .section, .main > .transfer-panel").forEach(view => {
+    view.classList.remove("page-transition");
+  });
+  const activeView = page === "overview" ? $(".welcome")
+    : page === "connect" ? $("#connect")
+    : ["files","screen","tools","messages","live-cam","remote"].includes(page) ? $("#features")
+    : page === "offline" ? $("#offlinePanel")
+    : page === "history" ? $("#historyPanel")
+    : page === "innovations" ? $("#innovation")
+    : page === "future-lab" ? $("#futureLab")
+    : page === "next-dimension" ? $("#nextDimension")
+    : $("#how-it-works");
+  if (activeView) {
+    activeView.classList.remove("page-transition");
+    void activeView.offsetWidth;
+    activeView.classList.add("page-transition");
+  }
+  if (push && location.hash !== "#" + requested) history.pushState({ page }, "", "#" + requested);
+  $("#sidebar").classList.remove("open");
+}
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    const route = link.getAttribute("href").slice(1);
+    if (!route) return;
+    event.preventDefault();
+    renderWorkspacePage(route, true);
   });
 });
+window.addEventListener("popstate", () => renderWorkspacePage(location.hash.slice(1) || "overview"));
+window.addEventListener("hashchange", () => renderWorkspacePage(location.hash.slice(1) || "overview"));
+renderWorkspacePage(location.hash.slice(1) || "overview");
 
 function updateNetworkStatus() {
   const online = navigator.onLine;
