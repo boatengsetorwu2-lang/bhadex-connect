@@ -113,12 +113,16 @@
       </section>
 
       <div class="transfer-panel" id="offlinePanel">
-        <div class="transfer-panel-heading"><div><div class="eyebrow">NO INTERNET REQUIRED</div><h3>Offline local pairing</h3><p>Connect devices on the same Wi-Fi or phone hotspot. This uses manual offer/answer exchange; both devices must be on the same local network.</p></div><span class="transfer-lock">LOCAL BROWSER MODE</span></div>
-        <div class="offline-actions"><button class="primary-btn" id="offlineCreate">Create offline offer</button><button class="secondary-btn" id="offlineAnswerMode">Join with an offer</button></div>
-        <label class="remote-label" for="offlinePayload">Connection code (copy the offer/answer between devices)</label>
-        <textarea id="offlinePayload" rows="5" spellcheck="false" placeholder="Create an offer here, or paste the other device's offer/answer…"></textarea>
-        <div class="offline-actions"><button class="secondary-btn" id="offlineApply">Apply pasted offer / answer</button><button class="secondary-btn" id="offlineCopy">Copy connection code</button></div>
-        <p id="offlineStatus" class="transfer-status" role="status" aria-live="polite">Choose Create offline offer on one device. On the other, choose Join with an offer. Exchange the generated text.</p>
+        <div class="transfer-panel-heading"><div><div class="eyebrow">NO INTERNET REQUIRED</div><h3>Offline local pairing</h3><p>Connect devices on the same Wi-Fi or phone hotspot. This uses QR offer/answer exchange; both devices must be on the same local network.</p></div><span class="transfer-lock">LOCAL BROWSER MODE</span></div>
+        <div class="offline-actions"><button class="primary-btn" id="offlineCreate">Create QR offer</button><button class="secondary-btn" id="offlineAnswerMode">Join with a QR offer</button></div>
+        <div class="offline-qr-layout">
+          <div class="offline-qr-card"><div class="remote-label">YOUR CONNECTION QR</div><div id="offlineQr" class="offline-qr" aria-live="polite"><span>Generate an offer or answer to display its QR code here.</span></div><p class="transfer-note">Show this QR to the other device. It contains a temporary local connection description.</p></div>
+          <div class="offline-scan-card"><div class="remote-label">SCAN THE OTHER DEVICE</div><button class="secondary-btn" id="offlineScanStart" type="button">Open QR scanner</button><button class="secondary-btn" id="offlineScanStop" type="button" hidden>Stop scanner</button><video id="offlineScanner" class="offline-scanner" playsinline muted hidden></video><p id="offlineScanStatus" class="transfer-status">Camera scanning works in browsers that support QR detection. You can still paste the text code below.</p></div>
+        </div>
+        <label class="remote-label" for="offlinePayload">Connection data (manual fallback)</label>
+        <textarea id="offlinePayload" rows="4" spellcheck="false" placeholder="If scanning is unavailable, paste the offer or answer here…"></textarea>
+        <div class="offline-actions"><button class="secondary-btn" id="offlineApply">Apply connection data</button><button class="secondary-btn" id="offlineCopy">Copy connection data</button></div>
+        <p id="offlineStatus" class="transfer-status" role="status" aria-live="polite">On device one, create an offer and show its QR. On device two, scan it, apply it, then show the answer QR. Scan that answer on device one and apply it.</p>
         <p class="transfer-note">Offline mode supports direct file transfer when the local network allows peer connections. It does not use the cloud pairing server. Local browser network restrictions vary; if it fails, use the online pairing mode. Screen sharing, camera/mic and chat are not enabled in this offline mode yet.</p>
       </div>
       <div class="transfer-panel" id="historyPanel">
@@ -132,6 +136,7 @@
     </main>
   </div>
   <div class="modal-backdrop" id="modal" hidden><div class="modal pairing-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" aria-label="Close">×</button><div class="card-icon">⌗</div><div class="eyebrow">DEVICE PAIRING</div><h2 id="modalTitle">Connect another device</h2><p>Create a code on this device, or enter the code shown on your other device.</p><button class="primary-btn" id="createPairBtn">Create pairing code</button><div class="pair-code-display" id="pairCodeDisplay" hidden><span>Your pairing code</span><strong id="pairCode">------</strong><button class="secondary-btn" id="copyCodeBtn">Copy code</button></div><form id="joinPairForm"><label for="joinCode">Enter a 6-digit code</label><input id="joinCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><button class="secondary-btn" type="submit">Request to pair</button></form><p id="pairStatus" class="pair-status" role="status" aria-live="polite">Create a code on one device, then enter it on the other.</p><div class="pair-approval"><button class="primary-btn" id="approveBtn" hidden>Approve device</button><button class="secondary-btn" id="rejectBtn" hidden>Decline</button></div><p class="pair-footnote">Codes expire after 5 minutes. Only approve a device you recognize. Both devices need internet for this first pairing version.</p><button class="secondary-btn" id="gotIt">Close</button></div></div>
+  <script src="/qrcode.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
