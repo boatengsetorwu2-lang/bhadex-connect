@@ -85,7 +85,9 @@
                 <button class="primary-btn" id="startMediaBtn" disabled>Start Phone Camera</button>
                 <button class="secondary-btn" id="switchCameraBtn" disabled>Switch camera</button>
                 <button class="secondary-btn" id="muteCameraMicBtn" disabled>Mute microphone</button>
-              </div>
+                <button class="secondary-btn" id="cameraSnapshotBtn" disabled>Take snapshot</button>
+                <button class="secondary-btn" id="recordCameraBtn" disabled>Start recording</button>
+              <p id="cameraCaptureStatus" class="transfer-status">Snapshots and recordings are saved only when you choose to download them.</p><a id="cameraCaptureDownload" class="feature-state available" hidden>Download capture</a>
             </div>
             <div class="live-cam-pc">
               <div class="eyebrow">LIVE COVERAGE ON PC</div>
@@ -194,6 +196,39 @@
           <article class="innovation-card"><span class="innovation-number">33</span><div><h3>ACTIVITY AUDIT</h3><p>Review recent local connection and transfer events.</p><a href="#historyPanel" class="feature-state available">Open activity history</a></div></article>
           <article class="innovation-card"><span class="innovation-number">34</span><div><h3>CUSTOM DASHBOARD</h3><p>Save a preferred device group and checklist on this browser.</p><span class="feature-state limited">Local preferences</span></div></article>
           <article class="innovation-card"><span class="innovation-number">35</span><div><h3>SESSION GUARD</h3><p>End the current pairing session from this device.</p><span class="feature-state available">End session control</span></div></article>
+        </div>
+        <div class="section-heading ideas-heading"><div><div class="eyebrow">EXPANDED DEVICE WORKSPACE</div><h2>30 new ideas · 36–65</h2><p>New additions, with working features clearly distinguished from planned capabilities.</p></div></div>
+        <div class="innovation-grid" id="innovation30Grid">
+          <article class="innovation-card"><span class="innovation-number">36</span><div><h3>BHADEX MULTI-LINK</h3><p>One session for multiple phones and computers.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">37</span><div><h3>SMART DEVICE RADAR</h3><p>Find nearby devices only through browser-supported discovery methods.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">38</span><div><h3>CONNECTION MAP</h3><p>Visualize devices and their current session states.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">39</span><div><h3>ONE-TAP RECONNECT</h3><p>Guided recovery for a previous pairing.</p><span class="feature-state limited">Recovery guidance</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">40</span><div><h3>LIVE CAM PRO</h3><p>Phone camera preview, camera switching, microphone controls and PC full-screen viewing.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">41</span><div><h3>MULTI-CAMERA VIEW</h3><p>Show several phone camera feeds together on one PC.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">42</span><div><h3>BHADEX INTERCOM</h3><p>Two-way voice between approved browser sessions.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">43</span><div><h3>LIVE RECORDING</h3><p>Record your own live camera feed in this browser where MediaRecorder is supported.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">44</span><div><h3>CAMERA SNAPSHOT</h3><p>Capture a still image from your active phone camera.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">45</span><div><h3>LIVE PRESENTATION</h3><p>Use a paired camera to show a document or demonstration.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">46</span><div><h3>VOICE COMMANDS</h3><p>Optional browser speech recognition for supported commands.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">47</span><div><h3>LIVE CAPTIONS</h3><p>Display captions for supported speech and audio.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">48</span><div><h3>SMART FILE SEARCH</h3><p>Search the local list of received and selected files.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">49</span><div><h3>FOLDER TRANSFER</h3><p>Send multiple files together with explicit selection.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">50</span><div><h3>TRANSFER RESUME</h3><p>Resume interrupted transfers after reconnecting.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">51</span><div><h3>FILE PREVIEW</h3><p>Preview compatible received files in the browser.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">52</span><div><h3>PHONE STORAGE DASHBOARD</h3><p>Review selected file names and sizes before transfer.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">53</span><div><h3>UNIVERSAL CLIPBOARD</h3><p>Move text between devices with explicit user action.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">54</span><div><h3>DRAG-AND-DROP DESK</h3><p>Drop selected files into a shared transfer workspace.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">55</span><div><h3>LIVE DOCUMENT EDITOR</h3><p>Collaborate on shared notes with session approval.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">56</span><div><h3>BHADEX SECOND SCREEN</h3><p>Use a connected phone as an additional workspace.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">57</span><div><h3>PRESENTATION CONTROLLER</h3><p>Control slides in a supported presentation workspace.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">58</span><div><h3>REMOTE WHITEBOARD</h3><p>Draw and share ideas across paired devices.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">59</span><div><h3>LIVE TRANSLATOR</h3><p>Translate shared text with a future translation service.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">60</span><div><h3>DEVICE MONITOR</h3><p>Check browser APIs and connection readiness.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">61</span><div><h3>SMART NOTIFICATION CENTRE</h3><p>Review BHADEX activity and site notifications.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">62</span><div><h3>PRIVATE DEVICE LOCK</h3><p>Require approval before another device joins.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">63</span><div><h3>SESSION SCHEDULER</h3><p>Prepare a reminder for a future connection session.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">64</span><div><h3>BHADEX CLOUD BRIDGE</h3><p>Optional online relay for transfers between separate networks.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">65</span><div><h3>CUSTOM WORKSPACE</h3><p>Save local device labels and workspace preferences.</p><span class="feature-state limited">Limited</span></div></article>
         </div>
         <div class="transfer-panel innovation-tools">
           <div class="transfer-panel-heading"><div><div class="eyebrow">QUICK TOOLS</div><h3>Session toolkit</h3><p>Small tools that work locally in this browser.</p></div><span class="transfer-lock">LOCAL TOOLS</span></div>
