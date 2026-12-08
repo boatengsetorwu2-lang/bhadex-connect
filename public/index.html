@@ -27,6 +27,7 @@
         <a class="nav-link" href="#innovation20"><span>✧</span> 20 New Ideas</a>
         <a class="nav-link" href="#innovation30Grid"><span>✦</span> 30 More Ideas</a>
         <a class="nav-link" href="#futureLab"><span>✧</span> Future Lab</a>
+        <a class="nav-link" href="#nextDimension"><span>✦</span> Next Dimension</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="status-dot"></span><div><b>Privacy first</b><small>Connections require approval</small></div></div>
@@ -96,6 +97,11 @@
               <div class="eyebrow">LIVE COVERAGE ON PC</div>
               <video id="remoteMedia" class="live-cam-viewer" autoplay playsinline controls aria-label="Live phone camera feed on the paired PC"></video>
               <button class="secondary-btn" id="fullscreenLiveCam" type="button">Full screen on PC</button>
+              <div class="pc-record-controls">
+                <button class="primary-btn" id="recordPcCameraBtn" type="button" disabled>Record on this PC</button>
+                <p id="pcRecordingStatus" class="transfer-status" role="status" aria-live="polite">When the phone camera is live, you can record its incoming feed and save the video on this PC.</p>
+                <a id="pcRecordingDownload" class="feature-state available" hidden>Download recording to this PC</a>
+              </div>
             </div>
           </div>
           <p id="mediaStatus" class="transfer-status" role="status" aria-live="polite">Create the pairing code on your phone, then join from your PC. Start Phone Camera on the phone after both devices connect.</p>
@@ -255,6 +261,17 @@
           <article class="innovation-card"><span class="innovation-number">05</span><div><h3>BHADEX LIVING NETWORK</h3><p>A live map of device roles and session health that explains what changes when a device disconnects and suggests an available replacement.</p><span class="feature-state planned">Concept · Planned</span></div></article>
         </div>
         <p class="transfer-note">Future Lab concepts will be built in stages and tested across supported browsers. They do not grant unrestricted access to device storage, operating systems, cameras or microphones.</p>
+      </section>
+      <section class="section" id="nextDimension">
+        <div class="section-heading"><div><div class="eyebrow">THE NEXT FRONTIER</div><h2>BHADEX NEXT DIMENSION</h2><p>Five ambitious multi-device experiences. These are concepts under development, not active features yet.</p></div><span class="tag">5 new concepts</span></div>
+        <div class="innovation-grid future-lab-grid">
+          <article class="innovation-card"><span class="innovation-number">71</span><div><h3>BHADEX HOLOSPACE</h3><p>A virtual PC control room with movable, resizable live panels for camera feeds and shared workspace tools from approved devices.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">72</span><div><h3>BHADEX TELEPORT</h3><p>Move a selected workspace context—such as an open note, shared file or task—to another connected device and continue there.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">73</span><div><h3>BHADEX SHADOW DEVICE</h3><p>A live, permission-aware digital status card for each connected device, showing browser capabilities, connection health and its assigned role.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">74</span><div><h3>BHADEX EYES EVERYWHERE</h3><p>A coordinated camera wall for multiple explicitly approved phones, with feed selection, comparison and host-side snapshots.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">75</span><div><h3>BHADEX MISSION CONTROL</h3><p>A visual workflow builder that links approved devices and actions—for example, phone camera → PC live view → saved snapshot → chosen recipient.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+        </div>
+        <p class="transfer-note">Multi-device and multi-camera concepts require a future server and session architecture upgrade. Every camera feed and workflow action must be approved by its device owner.</p>
       </section>
       <section class="section how-section" id="how-it-works"><div class="section-heading"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>How it works</h2></div></div><div class="steps"><div><span>1</span><h3>Open BHADEX CONNECT</h3><p>Open the website on both devices.</p></div><div><span>2</span><h3>Create or enter a code</h3><p>Use a temporary six-digit pairing code.</p></div><div><span>3</span><h3>Approve the request</h3><p>Confirm the other device before pairing.</p></div><div><span>4</span><h3>Start sharing</h3><p>Use supported tools as they become available.</p></div></div></section>
       <footer><a class="brand footer-brand" href="/"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a><span>Private connections. Your permission. Your control.</span><span>© <span id="year"></span> BHADEX CONNECT</span></footer>
