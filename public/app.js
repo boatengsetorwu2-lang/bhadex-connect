@@ -11,6 +11,7 @@ let screenTransceiver = null;
 let screenStream = null;
 let mediaStream = null;
 let mediaTransceivers = [];
+let remoteMediaStream = new MediaStream();
 let isPaired = false;
 let chatPending = new Map();
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -169,6 +170,7 @@ function resetPeerConnection() {
   screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];
   const remoteMedia = $("#remoteMedia");
   if (remoteMedia) remoteMedia.srcObject = null;
+  remoteMediaStream = new MediaStream();
   const mediaButton = $("#startMediaBtn");
   if (mediaButton) { mediaButton.disabled = true; mediaButton.textContent = "Start camera & mic"; }
   const mediaStatus = $("#mediaStatus");
@@ -194,8 +196,13 @@ async function startPeerConnection(role) {
     const track = event.track;
     const target = track.kind === "audio" || event.transceiver === cameraTransceiver ? $("#remoteMedia") : $("#remoteScreen");
     if (!target) return;
-    const incoming = event.streams[0] || new MediaStream([track]);
-    if (target.srcObject !== incoming) target.srcObject = incoming;
+    if (target.id === "remoteMedia") {
+      if (!remoteMediaStream.getTracks().some(item => item.id === track.id)) remoteMediaStream.addTrack(track);
+      target.srcObject = remoteMediaStream;
+    } else {
+      const incoming = event.streams[0] || new MediaStream([track]);
+      if (target.srcObject !== incoming) target.srcObject = incoming;
+    }
     target.play().catch(() => {});
     if (target.id === "remoteScreen") $("#screenStatus").textContent = "Screen is being shared by the other device.";
     else $("#mediaStatus").textContent = "Live camera and microphone are being shared.";
