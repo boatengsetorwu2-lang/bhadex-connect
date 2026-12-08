@@ -67,6 +67,12 @@
           <div id="receivedFiles" class="received-files" aria-live="polite"></div>
           <p class="transfer-note">This version supports files up to 20 MB. Both devices must stay connected until transfer finishes. The receiving user chooses when to download the file.</p>
         </div>
+        <div class="transfer-panel" id="mediaPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">LIVE MEDIA SHARING</div><h3>Camera & microphone</h3><p>Share live camera video and microphone audio with the paired device. The other device can watch and listen.</p></div><span class="transfer-lock">PERMISSION REQUIRED</span></div>
+          <div class="media-controls"><button class="primary-btn" id="startMediaBtn" disabled>Start camera & mic</button><span id="mediaStatus" class="transfer-status" role="status" aria-live="polite">Pair devices first. Only the device that created the pairing code can start sharing in this version.</span></div>
+          <video id="remoteMedia" class="remote-screen" autoplay playsinline controls aria-label="Live camera and microphone from the other device"></video>
+          <p class="transfer-note">The browser will ask for camera and microphone permission. Sharing is one-way from the device that created the pairing code. Use Stop sharing to end it. This does not route cellular phone calls.</p>
+        </div>
         <div class="transfer-panel chat-panel" id="chatPanel">
           <div class="transfer-panel-heading"><div><div class="eyebrow">DEVICE MESSAGING</div><h3>Messages</h3><p>Send text between your approved phone and computer while both are connected.</p></div><span class="transfer-lock" id="chatConnection">PAIR FIRST</span></div>
           <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
