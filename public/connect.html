@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Connect your phone and computer with BHADEX CONNECT.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <title>BHADEX CONNECT — One platform. Two devices.</title>
+</head>
+<body data-page="connect">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="BHADEX CONNECT home"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-link" href="/index.html"><span>⌂</span> Overview</a>
+        <a class="nav-link active" href="/connect.html"><span>⌁</span> Connect devices</a>
+        <a class="nav-link" href="/tools.html"><span>▤</span> Device tools</a>
+        <a class="nav-link" href="/offline.html"><span>◉</span> Offline connection</a>
+        <a class="nav-link" href="/history.html"><span>◷</span> Activity history</a>
+        <a class="nav-link" href="/innovations.html"><span>✦</span> Innovations</a>
+        <a class="nav-link" href="/future-lab.html"><span>✧</span> Future Lab</a>
+        <a class="nav-link" href="/next-dimension.html"><span>✦</span> Next Dimension</a>
+        <a class="nav-link" href="/help.html"><span>?</span> How it works</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="status-dot"></span><div><b>Privacy first</b><small>Connections require approval</small></div></div>
+        <div class="user-chip"><div class="avatar">G</div><div><b>Guest workspace</b><small>Account setup coming later</small></div></div>
+      </div>
+    </aside>
+    <main class="main" id="overview">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+        <div class="crumb">Workspace <span>/</span> Connect devices</div>
+        <div class="top-actions"><span class="network-pill"><i></i><span id="networkStatus">Checking connection</span></span><button class="icon-btn" id="helpBtn" aria-label="Help">?</button></div>
+      </header>
+      <section class="welcome">
+        <div><div class="eyebrow">YOUR DEVICES, WORKING TOGETHER</div><h1>One platform.<br><em>Two devices.</em></h1><p>Connect your phone and computer to share, communicate and work across screens.</p><div class="welcome-actions"><a class="primary-btn" href="/connect.html">＋ Connect a device</a><a class="secondary-btn" href="/help.html">How it works</a></div></div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="device phone"><div class="phone-speaker"></div><div class="phone-screen"><span>✦</span><b>PHONE</b><small>Ready to pair</small></div></div><div class="device laptop"><div class="laptop-screen"><div class="screen-glow">B</div><b>PC</b><small>Ready to pair</small></div><div class="laptop-base"></div></div><div class="connection-line"></div></div>
+      </section>
+      <section class="section" id="connect">
+        <div class="section-heading"><div><div class="eyebrow">GET STARTED</div><h2>Connect your devices</h2><p>Pair two browser sessions with a temporary code.</p></div><span class="tag">No app download required</span></div>
+        <div class="connect-grid">
+          <article class="connect-card featured"><div class="card-icon">⌗</div><div class="card-kicker">QUICK PAIRING</div><h3>Pair with a code</h3><p>Create a six-digit code on one device and approve the request from the other.</p><button class="outline-btn" id="pairBtn">Start pairing <span>→</span></button></article>
+          <article class="connect-card"><div class="card-icon">⌁</div><div class="card-kicker">LOCAL CONNECTION</div><h3>Same Wi-Fi</h3><p>Use the offline pairing panel below while both devices share a Wi-Fi network.</p><span class="availability"><i></i> Manual local pairing available</span></article>
+          <article class="connect-card"><div class="card-icon">◉</div><div class="card-kicker">PHONE HOTSPOT</div><h3>Use phone hotspot</h3><p>Turn on your phone hotspot, connect the computer, then use offline pairing below.</p><span class="availability"><i></i> Manual local pairing available</span></article>
+        </div>
+      </section>
+      <section class="section" id="features">
+        <div class="section-heading"><div><div class="eyebrow">YOUR TOOLKIT</div><h2>Everything in one workspace</h2><p>Browser-based tools for approved device sessions.</p></div></div>
+        <div class="feature-grid">
+          <article class="feature-card" id="files"><span>▤</span><div><h3>File transfer</h3><p>Send selected files directly between paired browsers.</p></div><b>01</b></article>
+          <article class="feature-card" id="mirror"><span>▣</span><div><h3>Screen mirroring</h3><p>Browser-supported screen sharing with permission.</p></div><b>02</b></article>
+          <article class="feature-card" id="calls"><span>◉</span><div><h3>Phone calls</h3><p>Call notifications and audio routing have platform limits.</p></div><b>03</b></article>
+          <article class="feature-card" id="messages"><span>▱</span><div><h3>Messages</h3><p>Supported, authorized message sharing methods.</p></div><b>04</b></article>
+          <article class="feature-card" id="media"><span>▷</span><div><h3>Audio & video</h3><p>Real-time media sharing will use browser permissions.</p></div><b>05</b></article>
+          <article class="feature-card" id="remote"><span>⌘</span><div><h3>Remote control</h3><p>Only explicitly authorized browser sessions.</p></div><b>06</b></article>
+        </div>
+        <div class="transfer-panel" id="screenMirrorPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">LIVE SCREEN VIEW</div><h3>Screen mirroring</h3><p>Share the host device screen after pairing. The other device can watch; it cannot control your device.</p></div><span class="transfer-lock">PERMISSION REQUIRED</span></div>
+          <div class="screen-controls"><button class="primary-btn" id="shareScreenBtn" disabled>Share screen</button><span id="screenStatus" class="transfer-status" role="status" aria-live="polite">Pair devices first. Screen sharing is available when this device creates the pairing session.</span></div>
+          <video id="remoteScreen" class="remote-screen" autoplay playsinline controls aria-label="Screen shared by the other device"></video>
+          <p class="transfer-note">For this first version, screen sharing is started by the device that created the pairing code. Browser and device support varies; the browser will ask for permission.</p>
+        </div>
+        <div class="transfer-panel" id="fileTransferPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">DIRECT DEVICE SHARING</div><h3>Send a file</h3><p>After pairing, choose a file to send directly to the other browser.</p></div><span class="transfer-lock">PAIR FIRST</span></div>
+          <div class="transfer-controls">
+            <input type="file" id="fileInput" aria-label="Choose a file to send">
+            <button class="primary-btn" id="sendFileBtn" disabled>Send file</button>
+          </div>
+          <p id="transferStatus" class="transfer-status" role="status" aria-live="polite">Not connected. Pair your devices first.</p>
+          <div id="receivedFiles" class="received-files" aria-live="polite"></div>
+          <p class="transfer-note">This version supports files up to 20 MB. Both devices must stay connected until transfer finishes. The receiving user chooses when to download the file.</p>
+        </div>
+        <div class="transfer-panel live-cam-panel" id="mediaPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">BHADEX LIVE CAM</div><h3>Phone camera → PC live view</h3><p>Use your phone as a wireless live camera. Keep the pairing page open on both devices.</p></div><span class="transfer-lock">LIVE VIDEO</span></div>
+          <div class="live-cam-layout">
+            <div class="live-cam-phone">
+              <div class="eyebrow">PHONE CAMERA PREVIEW</div>
+              <video id="localCameraPreview" class="live-cam-preview" autoplay muted playsinline></video>
+              <div class="live-cam-controls">
+                <button class="primary-btn" id="startMediaBtn" disabled>Start Phone Camera</button>
+                <button class="secondary-btn" id="switchCameraBtn" disabled>Switch camera</button>
+                <button class="secondary-btn" id="muteCameraMicBtn" disabled>Mute microphone</button>
+                <button class="secondary-btn" id="cameraSnapshotBtn" disabled>Take snapshot</button>
+                <button class="secondary-btn" id="recordCameraBtn" disabled>Start recording</button>
+              </div>
+              <p id="cameraCaptureStatus" class="transfer-status">Snapshots and recordings are saved only when you choose to download them.</p><a id="cameraCaptureDownload" class="feature-state available" hidden>Download capture</a>
+            </div>
+            <div class="live-cam-pc">
+              <div class="eyebrow">LIVE COVERAGE ON PC</div>
+              <video id="remoteMedia" class="live-cam-viewer" autoplay playsinline controls aria-label="Live phone camera feed on the paired PC"></video>
+              <button class="secondary-btn" id="fullscreenLiveCam" type="button">Full screen on PC</button>
+              <div class="pc-record-controls">
+                <button class="primary-btn" id="recordPcCameraBtn" type="button" disabled>Record on this PC</button>
+                <p id="pcRecordingStatus" class="transfer-status" role="status" aria-live="polite">When the phone camera is live, you can record its incoming feed and save the video on this PC.</p>
+                <a id="pcRecordingDownload" class="feature-state available" hidden>Download recording to this PC</a>
+              </div>
+            </div>
+          </div>
+          <p id="mediaStatus" class="transfer-status" role="status" aria-live="polite">Create the pairing code on your phone, then join from your PC. Start Phone Camera on the phone after both devices connect.</p>
+          <p class="transfer-note">Camera and microphone permissions are requested on the phone. The phone must remain awake with this page open. Front/back switching depends on device support. Use Stop sharing to end the live feed. This is a browser camera stream, not cellular-call forwarding.</p>
+        </div>
+
+        <div class="transfer-panel" id="remoteControlPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">APPROVAL-BASED CONTROL</div><h3>Remote workspace</h3><p>Allow the paired device to type into this shared note and place a pointer in the workspace below.</p></div><span class="transfer-lock" id="remoteConnection">PAIR FIRST</span></div>
+          <div class="remote-permission-row">
+            <label class="remote-permission"><input type="checkbox" id="allowRemoteControl" disabled> Allow the other device to control this workspace</label>
+            <span id="remotePermissionStatus" class="transfer-status">Only the host can grant permission.</span>
+          </div>
+          <label class="remote-label" for="sharedWorkspace">Shared workspace note</label>
+          <textarea id="sharedWorkspace" rows="5" maxlength="3000" placeholder="This is a shared note area. The paired device can add text here only when you allow control."></textarea>
+          <div class="remote-workspace" id="remoteWorkspace" tabindex="0" role="group" aria-label="Shared pointer workspace">
+            <span class="remote-workspace-hint">Shared pointer area — tap or click here from the other device</span>
+            <span class="remote-pointer" id="remotePointer" hidden></span>
+          </div>
+          <div class="remote-guest-controls" id="remoteGuestControls" hidden>
+            <label class="remote-label" for="remoteTextInput">Send text to the host's shared note</label>
+            <div class="remote-compose"><input id="remoteTextInput" type="text" maxlength="300" placeholder="Type a short note…" autocomplete="off"><button class="primary-btn" id="sendRemoteText" type="button">Send text</button></div>
+            <p class="transfer-note">When permission is enabled, tap the pointer area to send a pointer position. Text is inserted only in the shared note above.</p>
+          </div>
+          <p class="transfer-note">This does not control the device's desktop, apps, files, settings, or operating system. The host can turn permission off at any time.</p>
+        </div>
+        <div class="transfer-panel chat-panel" id="chatPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">DEVICE MESSAGING</div><h3>Messages</h3><p>Send text between your approved phone and computer while both are connected.</p></div><span class="transfer-lock" id="chatConnection">PAIR FIRST</span></div>
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <form class="chat-compose" id="chatForm">
+            <label class="sr-only" for="chatInput">Write a message</label>
+            <input id="chatInput" type="text" maxlength="1000" autocomplete="off" placeholder="Write a message…" disabled required>
+            <button class="primary-btn" id="sendChatBtn" type="submit" disabled>Send</button>
+          </form>
+          <div class="chat-footer"><span id="chatStatus" class="transfer-status" role="status" aria-live="polite">Pair and approve both devices to start messaging.</span><button class="secondary-btn" id="clearChatBtn" type="button">Clear chat</button></div>
+          <p class="transfer-note">Messages are relayed through the connection server and are not saved as chat history. Clear chat removes messages from this browser only. Do not send passwords or sensitive information.</p>
+        </div>
+      </section>
+
+      <div class="transfer-panel" id="offlinePanel">
+        <div class="transfer-panel-heading"><div><div class="eyebrow">NO INTERNET REQUIRED</div><h3>Offline local pairing</h3><p>Connect devices on the same Wi-Fi or phone hotspot. This uses QR offer/answer exchange; both devices must be on the same local network.</p></div><span class="transfer-lock">LOCAL BROWSER MODE</span></div>
+        <div class="offline-actions"><button class="primary-btn" id="offlineCreate">Create QR offer</button><button class="secondary-btn" id="offlineAnswerMode">Join with a QR offer</button></div>
+        <div class="offline-qr-layout">
+          <div class="offline-qr-card"><div class="remote-label">YOUR CONNECTION QR</div><div id="offlineQr" class="offline-qr" aria-live="polite"><span>Generate an offer or answer to display its QR code here.</span></div><p class="transfer-note">Show this QR to the other device. It contains a temporary local connection description.</p></div>
+          <div class="offline-scan-card"><div class="remote-label">SCAN THE OTHER DEVICE</div><button class="secondary-btn" id="offlineScanStart" type="button">Open QR scanner</button><button class="secondary-btn" id="offlineScanStop" type="button" hidden>Stop scanner</button><video id="offlineScanner" class="offline-scanner" playsinline muted hidden></video><p id="offlineScanStatus" class="transfer-status">Camera scanning works in browsers that support QR detection. You can still paste the text code below.</p></div>
+        </div>
+        <label class="remote-label" for="offlinePayload">Connection data (manual fallback)</label>
+        <textarea id="offlinePayload" rows="4" spellcheck="false" placeholder="If scanning is unavailable, paste the offer or answer here…"></textarea>
+        <div class="offline-actions"><button class="secondary-btn" id="offlineApply">Apply connection data</button><button class="secondary-btn" id="offlineCopy">Copy connection data</button><button class="primary-btn" id="offlineShare" type="button">Send with device sharing</button></div>
+        <p id="offlineStatus" class="transfer-status" role="status" aria-live="polite">On device one, create an offer and show its QR. On device two, scan it, apply it, then show the answer QR. Scan that answer on device one and apply it.</p>
+        <p class="transfer-note">Offline mode supports direct file transfer when the local network allows peer connections. It does not use the cloud pairing server. Local browser network restrictions vary; if it fails, use the online pairing mode. Screen sharing, camera/mic and chat are not enabled in this offline mode yet.</p>
+      </div>
+      <div class="transfer-panel" id="historyPanel">
+        <div class="transfer-panel-heading"><div><div class="eyebrow">ON THIS DEVICE</div><h3>Connection & transfer history</h3><p>Recent activity is stored locally in this browser only.</p></div><span class="transfer-lock">LOCAL ONLY</span></div>
+        <div class="offline-actions"><button class="secondary-btn" id="enableNotifications">Enable notifications</button><button class="secondary-btn" id="clearHistory">Clear history</button></div>
+        <p id="notificationStatus" class="transfer-status">Notifications are off until you grant browser permission.</p>
+        <div id="activityHistory" class="activity-history"><p class="transfer-note">No recent activity on this device.</p></div>
+      </div>
+      <section class="section" id="innovation">
+        <div class="section-heading"><div><div class="eyebrow">THE BHADEX DIFFERENCE</div><h2>15 signature technologies</h2><p>A cross-platform feature hub for phones, tablets and computers. Availability depends on the browser and operating system.</p></div><button class="secondary-btn" id="runCapabilityCheck" type="button">Check this device</button></div>
+        <div class="capability-summary" id="capabilitySummary" role="status" aria-live="polite">Run the compatibility check to see which browser features this device supports.</div>
+        <div class="innovation-grid" id="innovationGrid">
+          <article class="innovation-card"><span class="innovation-number">01</span><div><h3>BHADEX RADAR</h3><p>Nearby-device discovery using supported local connection methods.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">02</span><div><h3>BHADEX SOUND LINK</h3><p>Experimental sound-based exchange for short pairing information.</p><span class="feature-state experimental">Experimental design</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">03</span><div><h3>BHADEX TAP CODE</h3><p>Pair with a temporary numeric code instead of scanning a QR.</p><a href="#connect" class="feature-state available">Use pairing</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">04</span><div><h3>BHADEX MESH</h3><p>Connect multiple phones and computers in one shared session.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">05</span><div><h3>INSTANT DROP</h3><p>Send selected files directly between paired browsers.</p><a href="#fileTransferPanel" class="feature-state available">Open file transfer</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">06</span><div><h3>UNIVERSAL CLIPBOARD</h3><p>Move copied text between devices with user approval.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">07</span><div><h3>NOTIFICATION BRIDGE</h3><p>Show BHADEX site notifications; system-wide notification access is restricted.</p><a href="#historyPanel" class="feature-state limited">Site notifications</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">08</span><div><h3>LIVE WHITEBOARD</h3><p>Collaborative drawing across connected devices.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">09</span><div><h3>WORKSPACE SYNC</h3><p>Share notes and approved text inside the paired workspace.</p><a href="#remoteControlPanel" class="feature-state limited">Open shared workspace</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">10</span><div><h3>MULTI-SCREEN</h3><p>View more than one device screen in a single session.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">11</span><div><h3>PRESENTATION REMOTE</h3><p>Control slides in a compatible BHADEX presentation workspace.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">12</span><div><h3>DEVICE HEALTH</h3><p>Check browser support, connection state and available sharing APIs.</p><span class="feature-state available">Compatibility check</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">13</span><div><h3>PRIVATE VAULT</h3><p>A protected space for files the user deliberately adds.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">14</span><div><h3>OFFLINE MODE</h3><p>Local QR/manual pairing and direct file transfer where the network allows.</p><a href="#offlinePanel" class="feature-state limited">Open offline tools</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">15</span><div><h3>COMMAND CENTRE</h3><p>A single place to review tools, permissions and device capabilities.</p><a href="#innovation" class="feature-state available">Open this hub</a></div></article>
+        </div>
+        <p class="transfer-note">Status is shown honestly: links open existing tools; planned and experimental items are not yet operational. A browser website cannot independently discover every nearby device, read private phone notifications, forward carrier calls or control the operating system.</p>
+      </section>
+
+      <section class="section" id="innovation20">
+        <div class="section-heading"><div><div class="eyebrow">NEXT-GENERATION TOOLKIT</div><h2>20 new ideas</h2><p>New practical tools and a roadmap for features that need deeper browser or platform support.</p></div></div>
+        <div class="innovation-grid">
+          <article class="innovation-card"><span class="innovation-number">16</span><div><h3>BHADEX AUTO-LINK</h3><p>Reconnect guidance and connection-state recovery prompts.</p><span class="feature-state limited">Recovery guidance</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">17</span><div><h3>SMART ROUTE</h3><p>Check network status and show whether the browser is online.</p><span class="feature-state available">Network check</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">18</span><div><h3>DEVICE GROUPS</h3><p>Save local labels such as Home, Work or Personal on this browser.</p><span class="feature-state available">Local labels</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">19</span><div><h3>AUTO-RECOVERY</h3><p>Detect connection interruptions and explain how to reconnect.</p><span class="feature-state limited">Connection monitor</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">20</span><div><h3>SPEED BOOST</h3><p>Show live transfer readiness and browser network hints.</p><span class="feature-state limited">Basic diagnostics</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">21</span><div><h3>BHADEX TALK</h3><p>Two-way voice chat between approved browser sessions.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">22</span><div><h3>LIVE TRANSLATOR</h3><p>Translate shared text using a future translation service.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">23</span><div><h3>SCREEN ANNOTATOR</h3><p>Use the shared workspace pointer to indicate areas; drawing overlay is planned.</p><a href="#remoteControlPanel" class="feature-state limited">Pointer workspace</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">24</span><div><h3>SHARED TASKS</h3><p>Create a local checklist for a device session.</p><span class="feature-state available">Local checklist</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">25</span><div><h3>PHONE SCANNER</h3><p>Select or capture a document photo in a supported mobile browser.</p><span class="feature-state limited">Photo capture</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">26</span><div><h3>SMART FILE MANAGER</h3><p>Review files you explicitly select for transfer.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">27</span><div><h3>SYNC PLAY</h3><p>Synchronized playback for media users are allowed to access.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">28</span><div><h3>LARGE FILE MODE</h3><p>Resumable transfers and larger limits require a new transfer protocol.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">29</span><div><h3>PHOTO BRIDGE</h3><p>Choose photos or videos and send them with the existing transfer tool.</p><a href="#fileTransferPanel" class="feature-state available">Open file transfer</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">30</span><div><h3>FILE CONVERTER</h3><p>Convert selected images to PNG or JPEG in this browser.</p><span class="feature-state available">Image conversion</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">31</span><div><h3>TRUST GATE</h3><p>Keep approval before a new device joins a temporary session.</p><a href="#connect" class="feature-state available">Approval required</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">32</span><div><h3>GUEST ACCESS</h3><p>Temporary pairing codes expire after five minutes.</p><a href="#connect" class="feature-state available">Temporary access</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">33</span><div><h3>ACTIVITY AUDIT</h3><p>Review recent local connection and transfer events.</p><a href="#historyPanel" class="feature-state available">Open activity history</a></div></article>
+          <article class="innovation-card"><span class="innovation-number">34</span><div><h3>CUSTOM DASHBOARD</h3><p>Save a preferred device group and checklist on this browser.</p><span class="feature-state limited">Local preferences</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">35</span><div><h3>SESSION GUARD</h3><p>End the current pairing session from this device.</p><span class="feature-state available">End session control</span></div></article>
+        </div>
+        <div class="section-heading ideas-heading"><div><div class="eyebrow">EXPANDED DEVICE WORKSPACE</div><h2>30 new ideas · 36–65</h2><p>New additions, with working features clearly distinguished from planned capabilities.</p></div></div>
+        <div class="innovation-grid" id="innovation30Grid">
+          <article class="innovation-card"><span class="innovation-number">36</span><div><h3>BHADEX MULTI-LINK</h3><p>One session for multiple phones and computers.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">37</span><div><h3>SMART DEVICE RADAR</h3><p>Find nearby devices only through browser-supported discovery methods.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">38</span><div><h3>CONNECTION MAP</h3><p>Visualize devices and their current session states.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">39</span><div><h3>ONE-TAP RECONNECT</h3><p>Guided recovery for a previous pairing.</p><span class="feature-state limited">Recovery guidance</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">40</span><div><h3>LIVE CAM PRO</h3><p>Phone camera preview, camera switching, microphone controls and PC full-screen viewing.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">41</span><div><h3>MULTI-CAMERA VIEW</h3><p>Show several phone camera feeds together on one PC.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">42</span><div><h3>BHADEX INTERCOM</h3><p>Two-way voice between approved browser sessions.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">43</span><div><h3>LIVE RECORDING</h3><p>Record your own live camera feed in this browser where MediaRecorder is supported.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">44</span><div><h3>CAMERA SNAPSHOT</h3><p>Capture a still image from your active phone camera.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">45</span><div><h3>LIVE PRESENTATION</h3><p>Use a paired camera to show a document or demonstration.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">46</span><div><h3>VOICE COMMANDS</h3><p>Optional browser speech recognition for supported commands.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">47</span><div><h3>LIVE CAPTIONS</h3><p>Display captions for supported speech and audio.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">48</span><div><h3>SMART FILE SEARCH</h3><p>Search the local list of received and selected files.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">49</span><div><h3>FOLDER TRANSFER</h3><p>Send multiple files together with explicit selection.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">50</span><div><h3>TRANSFER RESUME</h3><p>Resume interrupted transfers after reconnecting.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">51</span><div><h3>FILE PREVIEW</h3><p>Preview compatible received files in the browser.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">52</span><div><h3>PHONE STORAGE DASHBOARD</h3><p>Review selected file names and sizes before transfer.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">53</span><div><h3>UNIVERSAL CLIPBOARD</h3><p>Move text between devices with explicit user action.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">54</span><div><h3>DRAG-AND-DROP DESK</h3><p>Drop selected files into a shared transfer workspace.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">55</span><div><h3>LIVE DOCUMENT EDITOR</h3><p>Collaborate on shared notes with session approval.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">56</span><div><h3>BHADEX SECOND SCREEN</h3><p>Use a connected phone as an additional workspace.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">57</span><div><h3>PRESENTATION CONTROLLER</h3><p>Control slides in a supported presentation workspace.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">58</span><div><h3>REMOTE WHITEBOARD</h3><p>Draw and share ideas across paired devices.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">59</span><div><h3>LIVE TRANSLATOR</h3><p>Translate shared text with a future translation service.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">60</span><div><h3>DEVICE MONITOR</h3><p>Check browser APIs and connection readiness.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">61</span><div><h3>SMART NOTIFICATION CENTRE</h3><p>Review BHADEX activity and site notifications.</p><span class="feature-state limited">Limited</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">62</span><div><h3>PRIVATE DEVICE LOCK</h3><p>Require approval before another device joins.</p><span class="feature-state available">Available</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">63</span><div><h3>SESSION SCHEDULER</h3><p>Prepare a reminder for a future connection session.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">64</span><div><h3>BHADEX CLOUD BRIDGE</h3><p>Optional online relay for transfers between separate networks.</p><span class="feature-state planned">Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">65</span><div><h3>CUSTOM WORKSPACE</h3><p>Save local device labels and workspace preferences.</p><span class="feature-state limited">Limited</span></div></article>
+        </div>
+        <div class="transfer-panel innovation-tools">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">QUICK TOOLS</div><h3>Session toolkit</h3><p>Small tools that work locally in this browser.</p></div><span class="transfer-lock">LOCAL TOOLS</span></div>
+          <div class="tool-grid">
+            <div class="tool-card"><h3>Device group & label</h3><label class="remote-label" for="deviceGroup">Group</label><select id="deviceGroup"><option>Personal</option><option>Home</option><option>Work</option><option>School</option></select><label class="remote-label" for="deviceLabel">Device label</label><input id="deviceLabel" type="text" maxlength="40" placeholder="e.g. My laptop"><button class="secondary-btn" id="saveDeviceProfile" type="button">Save on this browser</button><p id="deviceProfileStatus" class="transfer-status">No local device profile saved.</p></div>
+            <div class="tool-card"><h3>Shared task checklist</h3><form id="taskForm" class="task-compose"><input id="taskInput" type="text" maxlength="120" placeholder="Add a task…" required><button class="primary-btn" type="submit">Add</button></form><ul id="taskList" class="task-list"></ul><button class="secondary-btn" id="clearTasks" type="button">Clear checklist</button><p class="transfer-note">Tasks are stored only on this browser; they are not synced to the other device yet.</p></div>
+            <div class="tool-card"><h3>Phone document capture</h3><label class="remote-label" for="scannerInput">Take or choose a document photo</label><input id="scannerInput" type="file" accept="image/*" capture="environment"><img id="scannerPreview" class="tool-preview" alt="Selected document preview" hidden><p id="scannerStatus" class="transfer-status">Camera capture depends on your browser and device.</p></div>
+            <div class="tool-card"><h3>Image converter</h3><label class="remote-label" for="convertInput">Choose an image</label><input id="convertInput" type="file" accept="image/*"><select id="convertFormat" aria-label="Output image format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option></select><button class="primary-btn" id="convertImage" type="button">Convert image</button><a id="convertedDownload" class="feature-state available" hidden>Download converted image</a><p id="convertStatus" class="transfer-status">Conversion happens in this browser. Other file types are not supported.</p></div>
+            <div class="tool-card"><h3>Network & recovery status</h3><p id="routeStatus" class="transfer-status">Checking browser network status…</p><button class="secondary-btn" id="refreshRoute" type="button">Refresh status</button><p class="transfer-note">Network hints cannot guarantee a direct peer connection.</p></div>
+            <div class="tool-card"><h3>Session guard</h3><p class="transfer-note">End the current connection on this browser. You can create a new pairing code afterwards.</p><button class="secondary-btn danger-btn" id="endSession" type="button">End current session</button><p id="sessionGuardStatus" class="transfer-status">No action taken.</p></div>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="futureLab">
+        <div class="section-heading"><div><div class="eyebrow">ORIGINAL PRODUCT CONCEPTS</div><h2>BHADEX FUTURE LAB</h2><p>Five ambitious concepts designed for a workspace made from connected devices. These are roadmap concepts, not released features.</p></div><span class="tag">5 experimental concepts</span></div>
+        <div class="innovation-grid future-lab-grid">
+          <article class="innovation-card"><span class="innovation-number">01</span><div><h3>BHADEX TIME MACHINE</h3><p>Save named workspace snapshots—notes, device roles and session preferences—then restore a previous setup. A future version could include safe, user-selected activity history.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">02</span><div><h3>BHADEX DEVICE FUSION</h3><p>Assign each connected device a role, such as camera, control surface, microphone or display, and coordinate them in one workspace.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">03</span><div><h3>BHADEX DIGITAL PORTAL</h3><p>A temporary shared drop-zone where approved devices can place files, links and notes for the others to collect.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">04</span><div><h3>BHADEX DEVICE BRAIN</h3><p>A capability-aware assistant that recommends which connected device is best suited to a task, based on permissions and available browser features.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">05</span><div><h3>BHADEX LIVING NETWORK</h3><p>A live map of device roles and session health that explains what changes when a device disconnects and suggests an available replacement.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+        </div>
+        <p class="transfer-note">Future Lab concepts will be built in stages and tested across supported browsers. They do not grant unrestricted access to device storage, operating systems, cameras or microphones.</p>
+      </section>
+      <section class="section" id="nextDimension">
+        <div class="section-heading"><div><div class="eyebrow">THE NEXT FRONTIER</div><h2>BHADEX NEXT DIMENSION</h2><p>Five ambitious multi-device experiences. These are concepts under development, not active features yet.</p></div><span class="tag">5 new concepts</span></div>
+        <div class="innovation-grid future-lab-grid">
+          <article class="innovation-card"><span class="innovation-number">71</span><div><h3>BHADEX HOLOSPACE</h3><p>A virtual PC control room with movable, resizable live panels for camera feeds and shared workspace tools from approved devices.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">72</span><div><h3>BHADEX TELEPORT</h3><p>Move a selected workspace context—such as an open note, shared file or task—to another connected device and continue there.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">73</span><div><h3>BHADEX SHADOW DEVICE</h3><p>A live, permission-aware digital status card for each connected device, showing browser capabilities, connection health and its assigned role.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">74</span><div><h3>BHADEX EYES EVERYWHERE</h3><p>A coordinated camera wall for multiple explicitly approved phones, with feed selection, comparison and host-side snapshots.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+          <article class="innovation-card"><span class="innovation-number">75</span><div><h3>BHADEX MISSION CONTROL</h3><p>A visual workflow builder that links approved devices and actions—for example, phone camera → PC live view → saved snapshot → chosen recipient.</p><span class="feature-state planned">Concept · Planned</span></div></article>
+        </div>
+        <p class="transfer-note">Multi-device and multi-camera concepts require a future server and session architecture upgrade. Every camera feed and workflow action must be approved by its device owner.</p>
+      </section>
+      <section class="section how-section" id="how-it-works"><div class="section-heading"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>How it works</h2></div></div><div class="steps"><div><span>1</span><h3>Open BHADEX CONNECT</h3><p>Open the website on both devices.</p></div><div><span>2</span><h3>Create or enter a code</h3><p>Use a temporary six-digit pairing code.</p></div><div><span>3</span><h3>Approve the request</h3><p>Confirm the other device before pairing.</p></div><div><span>4</span><h3>Start sharing</h3><p>Use supported tools as they become available.</p></div></div></section>
+      <footer><a class="brand footer-brand" href="/"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a><span>Private connections. Your permission. Your control.</span><span>© <span id="year"></span> BHADEX CONNECT</span></footer>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modal" hidden><div class="modal pairing-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="closeModal" aria-label="Close">×</button><div class="card-icon">⌗</div><div class="eyebrow">DEVICE PAIRING</div><h2 id="modalTitle">Connect another device</h2><p>Create a code on this device, or enter the code shown on your other device.</p><button class="primary-btn" id="createPairBtn">Create pairing code</button><div class="pair-code-display" id="pairCodeDisplay" hidden><span>Your pairing code</span><strong id="pairCode">------</strong><button class="secondary-btn" id="copyCodeBtn">Copy code</button></div><form id="joinPairForm"><label for="joinCode">Enter a 6-digit code</label><input id="joinCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required><button class="secondary-btn" type="submit">Request to pair</button></form><p id="pairStatus" class="pair-status" role="status" aria-live="polite">Create a code on one device, then enter it on the other.</p><div class="pair-approval"><button class="primary-btn" id="approveBtn" hidden>Approve device</button><button class="secondary-btn" id="rejectBtn" hidden>Decline</button></div><p class="pair-footnote">Codes expire after 5 minutes. Only approve a device you recognize. Both devices need internet for this first pairing version.</p><button class="secondary-btn" id="gotIt">Close</button></div></div>
+  <script src="/qrcode.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
