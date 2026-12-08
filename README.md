@@ -153,3 +153,8 @@ The dashboard now includes all 30 additional concepts (36–65). The feature car
 Multi-device sessions, device radar, connection map, reconnect shortcuts, multi-camera viewing, two-way intercom, live presentation, voice commands, captions, file search, folder transfer, resumable transfers, file preview, storage dashboard, universal clipboard, drag-and-drop, live document editing, second screen, presentation controller, whiteboard, translation, notification centre, session scheduler, cloud bridge and custom workspace are included in the roadmap. Their availability is marked honestly in the interface.
 
 Browser security boundaries still apply: nearby discovery, carrier-call access, unrestricted device storage, OS-wide remote control, and background camera use cannot be guaranteed by a website. Media recording and camera capture require explicit permission and a supported browser. Local recordings remain on the device unless the user downloads and deliberately transfers them.
+
+
+## BHADEX FUTURE LAB — five original concepts
+
+The dashboard includes a Future Lab section with five original product concepts: **BHADEX TIME MACHINE** (named workspace snapshots and restore), **BHADEX DEVICE FUSION** (assign connected devices coordinated roles), **BHADEX DIGITAL PORTAL** (temporary shared drop-zone), **BHADEX DEVICE BRAIN** (capability-aware task recommendations), and **BHADEX LIVING NETWORK** (live device-role/session-health map with recovery suggestions). These are roadmap concepts, not released functionality. Each is explicitly labelled Concept · Planned in the UI. Their design must respect browser permissions, user approval, and platform limitations; they do not imply unrestricted OS or storage access.
