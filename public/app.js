@@ -316,7 +316,16 @@ function configureDataChannel(channel) {
   };
   channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
   channel.onmessage = event => {
-    if (typeof event.data === "string") {\n      let packet;\n      try { packet = JSON.parse(event.data); } catch {}\n      if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) { handleRemoteControlPacket(packet); return; }\n    }\n    handleFilePacket(event.data);\n  };
+    if (typeof event.data === "string") {
+      let packet;
+      try { packet = JSON.parse(event.data); } catch {}
+      if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) {
+        handleRemoteControlPacket(packet);
+        return;
+      }
+    }
+    handleFilePacket(event.data);
+  };
 }
 
 async function startMediaShare() {
