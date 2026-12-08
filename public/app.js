@@ -3,6 +3,12 @@ const modal = $("#modal");
 let socket = null;
 let pairingRole = null;
 let currentCode = "";
+let peerConnection = null;
+let dataChannel = null;
+let pendingCandidates = [];
+let incomingFile = null;
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const CHUNK_SIZE = 16 * 1024;
 
 function closeModal() { modal.hidden = true; }
 function setPairStatus(message, kind = "") {
@@ -55,11 +61,15 @@ function handlePairMessage(data) {
   } else if (data.type === "waiting-approval") {
     setPairStatus(data.message, "warning");
   } else if (data.type === "paired") {
-    setPairStatus(data.message + " Pairing is established; file transfer and mirroring are separate features still being developed.", "success");
+    setPairStatus(data.message + " Setting up a direct browser connection…", "success");
     $("#approveBtn").hidden = true;
     $("#rejectBtn").hidden = true;
+    startPeerConnection(data.role).catch(error => setTransferStatus(error.message, "error"));
+  } else if (data.type === "signal") {
+    handleRtcSignal(data.data).catch(error => setTransferStatus(error.message, "error"));
   } else if (data.type === "rejected" || data.type === "expired" || data.type === "peer-left" || data.type === "error") {
     setPairStatus(data.message, "error");
+    if (data.type === "peer-left") resetPeerConnection();
     if (data.type === "expired" || data.type === "rejected") {
       $("#approveBtn").hidden = true;
       $("#rejectBtn").hidden = true;
@@ -67,6 +77,128 @@ function handlePairMessage(data) {
   }
 }
 
+
+function setTransferStatus(message, kind = "") {
+  const el = $("#transferStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "transfer-status" + (kind ? " " + kind : "");
+}
+function resetPeerConnection() {
+  if (dataChannel) { try { dataChannel.close(); } catch {} }
+  if (peerConnection) { try { peerConnection.close(); } catch {} }
+  dataChannel = null; peerConnection = null; pendingCandidates = []; incomingFile = null;
+  setTransferStatus("Not connected. Pair your devices first.");
+  $("#sendFileBtn").disabled = true;
+}
+async function startPeerConnection(role) {
+  resetPeerConnection();
+  peerConnection = new RTCPeerConnection({
+    iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }]
+  });
+  peerConnection.onicecandidate = event => {
+    if (event.candidate) sendPairMessage({ type: "signal", data: { candidate: event.candidate } });
+  };
+  peerConnection.onconnectionstatechange = () => {
+    if (!peerConnection) return;
+    if (peerConnection.connectionState === "connected") setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
+    if (["failed", "disconnected"].includes(peerConnection.connectionState)) setTransferStatus("Direct connection interrupted. Try pairing again.", "error");
+  };
+  if (role === "host") {
+    dataChannel = peerConnection.createDataChannel("bhadex-files", { ordered: true });
+    configureDataChannel(dataChannel);
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
+  } else {
+    peerConnection.ondatachannel = event => {
+      dataChannel = event.channel;
+      configureDataChannel(dataChannel);
+    };
+  }
+  setTransferStatus("Pairing approved. Establishing a direct connection…");
+}
+function configureDataChannel(channel) {
+  channel.binaryType = "arraybuffer";
+  channel.onopen = () => {
+    setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
+    $("#sendFileBtn").disabled = false;
+  };
+  channel.onclose = () => {
+    $("#sendFileBtn").disabled = true;
+    setTransferStatus("File connection closed.");
+  };
+  channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
+  channel.onmessage = event => handleFilePacket(event.data);
+}
+async function handleRtcSignal(data) {
+  if (!peerConnection) return;
+  if (data.description) {
+    await peerConnection.setRemoteDescription(data.description);
+    for (const candidate of pendingCandidates) await peerConnection.addIceCandidate(candidate);
+    pendingCandidates = [];
+    if (data.description.type === "offer") {
+      const answer = await peerConnection.createAnswer();
+      await peerConnection.setLocalDescription(answer);
+      sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
+    }
+  } else if (data.candidate) {
+    if (peerConnection.remoteDescription) await peerConnection.addIceCandidate(data.candidate);
+    else pendingCandidates.push(data.candidate);
+  }
+}
+function handleFilePacket(packet) {
+  if (typeof packet === "string") {
+    let meta;
+    try { meta = JSON.parse(packet); } catch { return; }
+    if (meta.type === "file-start") {
+      if (!Number.isFinite(meta.size) || meta.size < 0 || meta.size > MAX_FILE_SIZE) {
+        setTransferStatus("This file is larger than the 20 MB limit for this version.", "error");
+        incomingFile = null; return;
+      }
+      incomingFile = { name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream"), chunks: [], received: 0 };
+      setTransferStatus("Receiving " + incomingFile.name + "…");
+    } else if (meta.type === "file-end" && incomingFile) {
+      const file = new Blob(incomingFile.chunks, { type: incomingFile.mime });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url; link.download = incomingFile.name; link.textContent = "Download received file: " + incomingFile.name;
+      link.className = "received-file-link";
+      $("#receivedFiles").prepend(link);
+      setTransferStatus("File received. Use the download link below to save it.", "success");
+      incomingFile = null;
+    }
+  } else if (incomingFile) {
+    incomingFile.chunks.push(packet);
+    incomingFile.received += packet.byteLength || packet.size || 0;
+    const pct = incomingFile.size ? Math.min(100, Math.round(incomingFile.received / incomingFile.size * 100)) : 100;
+    setTransferStatus("Receiving file… " + pct + "%");
+  }
+}
+async function sendSelectedFile() {
+  const file = $("#fileInput").files[0];
+  if (!file) return setTransferStatus("Choose a file first.", "error");
+  if (file.size > MAX_FILE_SIZE) return setTransferStatus("Choose a file smaller than 20 MB.", "error");
+  if (!dataChannel || dataChannel.readyState !== "open") return setTransferStatus("Pair the devices and wait for the direct connection first.", "error");
+  dataChannel.send(JSON.stringify({ type: "file-start", name: file.name, size: file.size, mime: file.type || "application/octet-stream" }));
+  let offset = 0;
+  while (offset < file.size) {
+    if (dataChannel.bufferedAmount > 1024 * 1024) {
+      await new Promise(resolve => setTimeout(resolve, 60));
+    } else {
+      const chunk = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+      dataChannel.send(chunk);
+      offset += chunk.byteLength;
+      const pct = Math.round(offset / file.size * 100);
+      setTransferStatus("Sending " + file.name + "… " + pct + "%");
+    }
+  }
+  dataChannel.send(JSON.stringify({ type: "file-end" }));
+  setTransferStatus("File sent successfully.", "success");
+  $("#fileInput").value = "";
+}
+
+$("#sendFileBtn").addEventListener("click", sendSelectedFile);
 $("#pairBtn").addEventListener("click", () => {
   modal.hidden = false;
   setPairActions("start");
