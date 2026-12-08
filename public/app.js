@@ -758,6 +758,29 @@ $("#offlineApply").addEventListener("click", async () => {
     }
   } catch (error) { setOfflineStatus("Could not apply connection code: " + error.message, "error"); }
 });
+$("#offlineShare").addEventListener("click", async () => {
+  const value = $("#offlinePayload").value.trim();
+  if (!value) return setOfflineStatus("Create or receive a connection offer/answer first.", "error");
+  const shareText = "BHADEX CONNECT local pairing data\\n" + value;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "BHADEX CONNECT pairing", text: shareText });
+      setOfflineStatus("Share sheet opened. If available, choose Quick Share or Bluetooth to send this code directly to the other device. On the receiving device, paste the received text into Connection data.", "success");
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      setOfflineStatus("Device sharing is unavailable here. Use Copy connection data or download the text file.", "error");
+    }
+  }
+  const blob = new Blob([value], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "bhadex-connect-pairing.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setOfflineStatus("Saved a pairing text file. Use your device's Bluetooth or nearby-sharing feature to send it to the other device.", "success");
+});
 $("#offlineCopy").addEventListener("click", async () => {
   const value = $("#offlinePayload").value;
   if (!value) return setOfflineStatus("There is no connection code to copy yet.", "error");
