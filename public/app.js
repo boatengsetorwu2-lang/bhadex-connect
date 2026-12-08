@@ -14,6 +14,7 @@ let mediaTransceivers = [];
 let remoteMediaStream = new MediaStream();
 let isPaired = false;
 let chatPending = new Map();
+let remoteControlAllowed = false;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const CHUNK_SIZE = 16 * 1024;
 
@@ -167,7 +168,7 @@ function resetPeerConnection() {
   if (peerConnection) { try { peerConnection.close(); } catch {} }
   if (screenStream) screenStream.getTracks().forEach(track => track.stop());
   if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
-  screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];
+  screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];\n  remoteControlAllowed = false;
   const remoteMedia = $("#remoteMedia");
   if (remoteMedia) remoteMedia.srcObject = null;
   remoteMediaStream = new MediaStream();
@@ -224,7 +225,7 @@ async function startPeerConnection(role) {
     await peerConnection.setLocalDescription(offer);
     sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
   } else {
-    $("#shareScreenBtn").disabled = true;
+    $("#shareScreenBtn").disabled = true;\n    updateRemoteControlUI();
     peerConnection.ondatachannel = event => {
       dataChannel = event.channel;
       configureDataChannel(dataChannel);
@@ -232,6 +233,68 @@ async function startPeerConnection(role) {
   }
   setTransferStatus("Pairing approved. Establishing a direct connection…");
 }
+function setRemoteControlStatus(message, kind = "") {
+  const el = $("#remotePermissionStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "transfer-status" + (kind ? " " + kind : "");
+}
+function updateRemoteControlUI() {
+  const connected = !!(dataChannel && dataChannel.readyState === "open");
+  $("#remoteConnection").textContent = connected ? "CONNECTED" : "PAIR FIRST";
+  $("#allowRemoteControl").disabled = !connected || pairingRole !== "host";
+  $("#remoteGuestControls").hidden = !(connected && pairingRole === "guest");
+  if (!connected) {
+    $("#allowRemoteControl").checked = false;
+    remoteControlAllowed = false;
+    setRemoteControlStatus("Pair devices first. Only the host can grant permission.");
+  } else if (pairingRole === "host") {
+    setRemoteControlStatus(remoteControlAllowed ? "Permission is ON. The other device can use this workspace." : "Permission is OFF. Turn it on to allow workspace input.");
+  } else {
+    setRemoteControlStatus("The host must enable workspace control before you can send input.");
+  }
+}
+function handleRemoteControlPacket(packet) {
+  if (!packet || typeof packet !== "object") return;
+  if (packet.type === "remote-text" && pairingRole === "host" && remoteControlAllowed) {
+    const field = $("#sharedWorkspace");
+    const addition = String(packet.text || "").slice(0, 300);
+    if (!addition) return;
+    field.value = (field.value + (field.value ? "\\n" : "") + addition).slice(0, 3000);
+    setRemoteControlStatus("The paired device added text to the shared note.", "success");
+  }
+  if (packet.type === "remote-pointer" && pairingRole === "host" && remoteControlAllowed) {
+    const point = $("#remotePointer");
+    const x = Math.max(0, Math.min(1, Number(packet.x) || 0));
+    const y = Math.max(0, Math.min(1, Number(packet.y) || 0));
+    point.style.left = (x * 100) + "%";
+    point.style.top = (y * 100) + "%";
+    point.hidden = false;
+  }
+}
+$("#allowRemoteControl").addEventListener("change", event => {
+  if (pairingRole !== "host" || !dataChannel || dataChannel.readyState !== "open") return;
+  remoteControlAllowed = event.target.checked;
+  setRemoteControlStatus(remoteControlAllowed ? "Permission is ON. You can switch it off at any time." : "Permission is OFF. Remote workspace input is blocked.", remoteControlAllowed ? "success" : "");
+  if (!remoteControlAllowed) $("#remotePointer").hidden = true;
+});
+$("#sendRemoteText").addEventListener("click", () => {
+  const field = $("#remoteTextInput");
+  const text = field.value.trim();
+  if (!text || !dataChannel || dataChannel.readyState !== "open") return;
+  dataChannel.send(JSON.stringify({ type: "remote-text", text: text.slice(0, 300) }));
+  field.value = "";
+  setRemoteControlStatus("Text sent to the host. It will appear only if permission is enabled.");
+});
+$("#remoteWorkspace").addEventListener("click", event => {
+  if (pairingRole !== "guest" || !dataChannel || dataChannel.readyState !== "open") return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+  const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+  dataChannel.send(JSON.stringify({ type: "remote-pointer", x, y }));
+  setRemoteControlStatus("Pointer position sent. The host must have enabled permission.");
+});
+
 function configureDataChannel(channel) {
   channel.binaryType = "arraybuffer";
   channel.onopen = () => {
@@ -243,7 +306,7 @@ function configureDataChannel(channel) {
     setTransferStatus("File connection closed.");
   };
   channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
-  channel.onmessage = event => handleFilePacket(event.data);
+  channel.onmessage = event => {\n    if (typeof event.data === "string") {\n      let packet;\n      try { packet = JSON.parse(event.data); } catch {}\n      if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) { handleRemoteControlPacket(packet); return; }\n    }\n    handleFilePacket(event.data);\n  };
 }
 
 async function startMediaShare() {
