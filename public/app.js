@@ -7,6 +7,8 @@ let peerConnection = null;
 let dataChannel = null;
 let pendingCandidates = [];
 let incomingFile = null;
+let screenTransceiver = null;
+let screenStream = null;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const CHUNK_SIZE = 16 * 1024;
 
@@ -87,6 +89,12 @@ function setTransferStatus(message, kind = "") {
 function resetPeerConnection() {
   if (dataChannel) { try { dataChannel.close(); } catch {} }
   if (peerConnection) { try { peerConnection.close(); } catch {} }
+  if (screenStream) screenStream.getTracks().forEach(track => track.stop());
+  screenStream = null; screenTransceiver = null;
+  const remoteScreen = $("#remoteScreen");
+  if (remoteScreen) remoteScreen.srcObject = null;
+  const shareButton = $("#shareScreenBtn");
+  if (shareButton) { shareButton.disabled = true; shareButton.textContent = "Share screen"; }
   dataChannel = null; peerConnection = null; pendingCandidates = []; incomingFile = null;
   setTransferStatus("Not connected. Pair your devices first.");
   $("#sendFileBtn").disabled = true;
@@ -96,6 +104,14 @@ async function startPeerConnection(role) {
   peerConnection = new RTCPeerConnection({
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }]
   });
+  screenTransceiver = peerConnection.addTransceiver("video", { direction: "recvonly" });
+  peerConnection.ontrack = event => {
+    const video = $("#remoteScreen");
+    if (!video) return;
+    video.srcObject = event.streams[0] || new MediaStream([event.track]);
+    video.play().catch(() => {});
+    $("#screenStatus").textContent = "Screen is being shared by the other device.";
+  };
   peerConnection.onicecandidate = event => {
     if (event.candidate) sendPairMessage({ type: "signal", data: { candidate: event.candidate } });
   };
@@ -105,12 +121,14 @@ async function startPeerConnection(role) {
     if (["failed", "disconnected"].includes(peerConnection.connectionState)) setTransferStatus("Direct connection interrupted. Try pairing again.", "error");
   };
   if (role === "host") {
+    $("#shareScreenBtn").disabled = false;
     dataChannel = peerConnection.createDataChannel("bhadex-files", { ordered: true });
     configureDataChannel(dataChannel);
     const offer = await peerConnection.createOffer();
     await peerConnection.setLocalDescription(offer);
     sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
   } else {
+    $("#shareScreenBtn").disabled = true;
     peerConnection.ondatachannel = event => {
       dataChannel = event.channel;
       configureDataChannel(dataChannel);
@@ -131,6 +149,56 @@ function configureDataChannel(channel) {
   channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
   channel.onmessage = event => handleFilePacket(event.data);
 }
+
+async function renegotiateScreen() {
+  if (!peerConnection || !screenTransceiver || pairingRole !== "host") return;
+  if (peerConnection.signalingState !== "stable") {
+    setTransferStatus("Please wait for the current connection update to finish, then try again.", "error");
+    return;
+  }
+  const offer = await peerConnection.createOffer();
+  await peerConnection.setLocalDescription(offer);
+  sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
+}
+async function startScreenShare() {
+  if (pairingRole !== "host" || !peerConnection || peerConnection.connectionState !== "connected") {
+    $("#screenStatus").textContent = "Create the pairing session on this device and wait until both devices are connected.";
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    $("#screenStatus").textContent = "This browser does not support screen sharing. Try a supported desktop browser.";
+    return;
+  }
+  try {
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    const track = screenStream.getVideoTracks()[0];
+    if (!track) throw new Error("No screen video track was provided by the browser.");
+    await screenTransceiver.sender.replaceTrack(track);
+    screenTransceiver.direction = "sendonly";
+    track.addEventListener("ended", stopScreenShare, { once: true });
+    await renegotiateScreen();
+    $("#shareScreenBtn").textContent = "Stop sharing";
+    $("#screenStatus").textContent = "Your screen is being shared. Use the browser's sharing control or Stop sharing to end it.";
+  } catch (error) {
+    if (screenStream) screenStream.getTracks().forEach(item => item.stop());
+    screenStream = null;
+    $("#screenStatus").textContent = error.name === "NotAllowedError" ? "Screen sharing was cancelled or permission was not granted." : error.message;
+  }
+}
+async function stopScreenShare() {
+  if (!screenStream) return;
+  const oldStream = screenStream;
+  screenStream = null;
+  oldStream.getTracks().forEach(track => track.stop());
+  if (screenTransceiver && peerConnection && pairingRole === "host") {
+    await screenTransceiver.sender.replaceTrack(null);
+    screenTransceiver.direction = "recvonly";
+    try { await renegotiateScreen(); } catch (error) { console.warn("Could not update screen-sharing session:", error); }
+  }
+  $("#shareScreenBtn").textContent = "Share screen";
+  $("#screenStatus").textContent = "Screen sharing stopped.";
+}
+
 async function handleRtcSignal(data) {
   if (!peerConnection) return;
   if (data.description) {
@@ -199,6 +267,7 @@ async function sendSelectedFile() {
 }
 
 $("#sendFileBtn").addEventListener("click", sendSelectedFile);
+$("#shareScreenBtn").addEventListener("click", () => screenStream ? stopScreenShare() : startScreenShare());
 $("#pairBtn").addEventListener("click", () => {
   modal.hidden = false;
   setPairActions("start");
