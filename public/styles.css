@@ -185,26 +185,26 @@
 
 
 /* Multi-page workspace screens with animated transitions */
-body[data-page="overview"] .main > :not(.topbar):not(.welcome){display:none!important}
-body[data-page="connect"] .main > :not(.topbar):not(#connect){display:none!important}
-body[data-page="tools"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="overview"] .main > :not(.topbar):not(.page-heading):not(.welcome){display:none!important}
+body[data-page="connect"] .main > :not(.topbar):not(.page-heading):not(#connect){display:none!important}
+body[data-page="tools"] .main > :not(.topbar):not(.page-heading):not(#features){display:none!important}
 body[data-page="tools"] #features > .transfer-panel{display:none!important}
-body[data-page="files"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="files"] .main > :not(.topbar):not(.page-heading):not(#features){display:none!important}
 body[data-page="files"] #features > :not(.section-heading):not(#fileTransferPanel){display:none!important}
-body[data-page="screen"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="screen"] .main > :not(.topbar):not(.page-heading):not(#features){display:none!important}
 body[data-page="screen"] #features > :not(.section-heading):not(#screenMirrorPanel){display:none!important}
-body[data-page="messages"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="messages"] .main > :not(.topbar):not(.page-heading):not(#features){display:none!important}
 body[data-page="messages"] #features > :not(.section-heading):not(#chatPanel){display:none!important}
-body[data-page="live-cam"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="live-cam"] .main > :not(.topbar):not(.page-heading):not(#features){display:none!important}
 body[data-page="live-cam"] #features > :not(.section-heading):not(#mediaPanel){display:none!important}
-body[data-page="remote"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="remote"] .main > :not(.topbar):not(.page-heading):not(#features){display:none!important}
 body[data-page="remote"] #features > :not(.section-heading):not(#remoteControlPanel){display:none!important}
-body[data-page="offline"] .main > :not(.topbar):not(#offlinePanel){display:none!important}
-body[data-page="history"] .main > :not(.topbar):not(#historyPanel){display:none!important}
-body[data-page="innovations"] .main > :not(.topbar):not(#innovation):not(#innovation20):not(#innovation30Grid){display:none!important}
-body[data-page="future-lab"] .main > :not(.topbar):not(#futureLab){display:none!important}
-body[data-page="next-dimension"] .main > :not(.topbar):not(#nextDimension){display:none!important}
-body[data-page="help"] .main > :not(.topbar):not(#how-it-works){display:none!important}
+body[data-page="offline"] .main > :not(.topbar):not(.page-heading):not(#offlinePanel){display:none!important}
+body[data-page="history"] .main > :not(.topbar):not(.page-heading):not(#historyPanel){display:none!important}
+body[data-page="innovations"] .main > :not(.topbar):not(.page-heading):not(#innovation):not(#innovation20):not(#innovation30Grid){display:none!important}
+body[data-page="future-lab"] .main > :not(.topbar):not(.page-heading):not(#futureLab){display:none!important}
+body[data-page="next-dimension"] .main > :not(.topbar):not(.page-heading):not(#nextDimension){display:none!important}
+body[data-page="help"] .main > :not(.topbar):not(.page-heading):not(#how-it-works){display:none!important}
 body[data-page] .main > #features,body[data-page] .main > #offlinePanel,body[data-page] .main > #historyPanel{margin-top:24px}
 .page-transition{animation:bhadexViewTransition .28s ease both}
 @keyframes bhadexViewTransition{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
