@@ -355,10 +355,17 @@ async function startMediaShare() {
     liveMicMuted = false;
     mediaStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: liveCameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
-      audio: true
+      audio: false
     });
+    let audioTrack = null;
+    try {
+      const microphoneStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+      audioTrack = microphoneStream.getAudioTracks()[0] || null;
+      if (audioTrack) mediaStream.addTrack(audioTrack);
+    } catch (micError) {
+      console.info("Microphone unavailable; continuing with video only:", micError);
+    }
     const videoTrack = mediaStream.getVideoTracks()[0];
-    const audioTrack = mediaStream.getAudioTracks()[0];
     const videoTransceiver = mediaTransceivers.find(item => item.receiver.track.kind === "video");
     const audioTransceiver = mediaTransceivers.find(item => item.receiver.track.kind === "audio");
     if (!videoTrack || !videoTransceiver) throw new Error("The phone camera did not provide a video track.");
@@ -377,7 +384,7 @@ async function startMediaShare() {
     $("#switchCameraBtn").disabled = false;
     $("#muteCameraMicBtn").disabled = !audioTrack;
     $("#muteCameraMicBtn").textContent = "Mute microphone";
-    $("#mediaStatus").textContent = "LIVE: your phone camera is streaming to the paired PC.";
+    $("#mediaStatus").textContent = audioTrack ? "LIVE: your phone camera and microphone are streaming to the paired PC." : "LIVE: your phone camera is streaming to the paired PC. Microphone is unavailable or permission was declined.";
     recordActivity("BHADEX LIVE CAM started");
   } catch (error) {
     if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
