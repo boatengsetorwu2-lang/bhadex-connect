@@ -60,3 +60,13 @@ Do not describe a feature as operational until it has been tested on the target 
 - Chat history is not stored on the server or persisted across reloads.
 - Both devices must remain connected to the pairing server; this version is not offline messaging.
 - Do not send passwords or other sensitive information.
+
+
+## Stage 6 — live camera and microphone sharing
+
+- The device that created the pairing code can share its camera and microphone to the approved peer.
+- The receiving browser displays the incoming camera video and plays audio when permitted by its browser.
+- Camera and microphone access requires explicit browser permission and a secure HTTPS context.
+- The host can stop sharing from the dashboard; browser permission indicators remain available.
+- This is browser media sharing, not cellular-call forwarding or system-wide audio capture.
+- Mobile browser support and autoplay behavior vary; test on the intended devices.
