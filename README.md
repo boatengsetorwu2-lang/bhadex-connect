@@ -106,3 +106,22 @@ The dashboard includes a cross-platform feature hub for BHADEX RADAR, SOUND LINK
 The hub labels features by their real implementation state. Existing tools are linked directly; planned and experimental features are not presented as operational. The **Check this device** action reports browser API support for WebRTC, data channels, camera/microphone, screen capture, native sharing, QR detection, clipboard writing, notifications, service workers and local storage. Results are a browser capability check, not a guarantee that every operating-system feature is available.
 
 Current limitations: the server still supports one guest per pairing room; offline mode currently provides local offer/answer exchange and direct file transfer only; the audio sound-modem, nearby-device radar, multi-device mesh, cross-device clipboard, collaborative whiteboard, multi-screen, presentation remote and encrypted vault still need implementation and cross-browser testing. System-wide phone notifications, carrier-call forwarding and unrestricted OS control are not available to an ordinary website.
+
+
+## BHADEX CONNECT — ideas 16–35
+
+The dashboard now includes the second set of 20 ideas with explicit availability labels.
+
+### Working browser-local tools
+- **Device Groups / Custom Dashboard basics:** save a device label and group (Personal, Home, Work or School) in this browser's local storage.
+- **Shared Tasks starter:** create, complete and clear a checklist stored locally on this browser. It is not synchronized to the other device yet.
+- **Phone Scanner starter:** select or capture an image using the browser's file picker. Mobile browsers may offer the camera capture option; the site does not have unrestricted camera-roll access.
+- **Image Converter:** convert a selected image to PNG or JPEG locally in the browser and download the result. This is image-only, not a general document/audio/video converter.
+- **Smart Route / Auto-Recovery basics:** show browser online/offline status and available network hints. The app detects connection changes, but it does not guarantee or silently perform a successful reconnect.
+- **Session Guard:** end the active pairing connection from this browser.
+- **Activity Audit / Trust Gate / Guest Access:** reuse the existing local activity history, host approval and five-minute temporary pairing code.
+
+### Still planned or limited
+Two-way voice chat, live translation, a full drawing annotation layer, shared task synchronization, a full file manager, synchronized media playback, resumable large-file transfers, advanced transfer optimization, automatic nearby discovery and multi-device routing still need further engineering and testing. The current transfer limit remains 20 MB; Large File Mode is not enabled. No feature can bypass browser permissions or operating-system restrictions.
+
+The device label, task list and local settings stay in this browser only. They are not cloud-synced and may be removed when browser site data is cleared. The camera/photo picker only provides files the user explicitly selects. Network information is only a browser hint, not a guarantee of speed or connectivity.
