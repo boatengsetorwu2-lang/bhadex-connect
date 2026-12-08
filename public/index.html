@@ -121,7 +121,7 @@
         </div>
         <label class="remote-label" for="offlinePayload">Connection data (manual fallback)</label>
         <textarea id="offlinePayload" rows="4" spellcheck="false" placeholder="If scanning is unavailable, paste the offer or answer here…"></textarea>
-        <div class="offline-actions"><button class="secondary-btn" id="offlineApply">Apply connection data</button><button class="secondary-btn" id="offlineCopy">Copy connection data</button></div>
+        <div class="offline-actions"><button class="secondary-btn" id="offlineApply">Apply connection data</button><button class="secondary-btn" id="offlineCopy">Copy connection data</button><button class="primary-btn" id="offlineShare" type="button">Send with device sharing</button></div>
         <p id="offlineStatus" class="transfer-status" role="status" aria-live="polite">On device one, create an offer and show its QR. On device two, scan it, apply it, then show the answer QR. Scan that answer on device one and apply it.</p>
         <p class="transfer-note">Offline mode supports direct file transfer when the local network allows peer connections. It does not use the cloud pairing server. Local browser network restrictions vary; if it fails, use the online pairing mode. Screen sharing, camera/mic and chat are not enabled in this offline mode yet.</p>
       </div>
