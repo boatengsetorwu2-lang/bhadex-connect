@@ -800,3 +800,42 @@ $("#clearHistory").addEventListener("click", () => {
   renderActivityHistory();
 });
 renderActivityHistory();
+
+/* BHADEX device capability check — feature availability is browser-dependent. */
+function runBhadexCapabilityCheck() {
+  const checks = [
+    ["WebRTC peer connections", typeof RTCPeerConnection !== "undefined"],
+    ["Direct data channels", typeof RTCPeerConnection !== "undefined" && "createDataChannel" in RTCPeerConnection.prototype],
+    ["Camera and microphone", !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)],
+    ["Screen capture", !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)],
+    ["Native device sharing", typeof navigator.share === "function"],
+    ["QR scanning API", typeof BarcodeDetector !== "undefined"],
+    ["Clipboard read/write", !!(navigator.clipboard && navigator.clipboard.writeText)],
+    ["Browser notifications", "Notification" in window],
+    ["Offline app storage", "serviceWorker" in navigator && "caches" in window],
+    ["Local storage", (() => { try { localStorage.setItem("__bhadex_test","1"); localStorage.removeItem("__bhadex_test"); return true; } catch { return false; } })()]
+  ];
+  const supported = checks.filter(item => item[1]).length;
+  const summary = $("#capabilitySummary");
+  if (!summary) return;
+  summary.replaceChildren();
+  const heading = document.createElement("strong");
+  heading.textContent = supported + " of " + checks.length + " browser capabilities detected";
+  const list = document.createElement("div");
+  list.className = "capability-list";
+  checks.forEach(([name, available]) => {
+    const item = document.createElement("div");
+    item.className = "capability-item";
+    const label = document.createElement("span");
+    label.textContent = name;
+    const status = document.createElement("b");
+    status.className = available ? "capability-yes" : "capability-no";
+    status.textContent = available ? "Available" : "Not detected";
+    item.append(label, status);
+    list.append(item);
+  });
+  summary.append(heading, list);
+  recordActivity("Checked browser compatibility: " + supported + "/" + checks.length + " capabilities");
+}
+const capabilityButton = $("#runCapabilityCheck");
+if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabilityCheck);
