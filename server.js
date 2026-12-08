@@ -90,6 +90,20 @@ wss.on("connection", (ws) => {
       return;
     }
 
+    if (msg.type === "chat" && room.approved) {
+      const peer = ws.role === "host" ? room.guest : room.host;
+      const text = typeof msg.text === "string" ? msg.text.trim().slice(0, 1000) : "";
+      if (!text) return send(ws, { type: "error", message: "Type a message before sending." });
+      if (!peer || peer.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "The other device is not connected." });
+      const now = Date.now();
+      if (!ws.chatWindow || now - ws.chatWindow.startedAt >= 10000) ws.chatWindow = { startedAt: now, count: 0 };
+      ws.chatWindow.count += 1;
+      if (ws.chatWindow.count > 20) return send(ws, { type: "error", message: "Please slow down before sending more messages." });
+      send(peer, { type: "chat", text, sentAt: now, sender: ws.role });
+      send(ws, { type: "chat-sent", sentAt: now, clientId: String(msg.clientId || "").slice(0, 80) });
+      return;
+    }
+
     if (msg.type === "signal" && room.approved) {
       const peer = ws.role === "host" ? room.guest : room.host;
       if (peer) send(peer, { type: "signal", data: msg.data });
