@@ -1225,4 +1225,124 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
     if (typeof setChatStatus === "function") setChatStatus("Session ended on this device.");
     if (typeof recordActivity === "function") recordActivity("Session ended using Session Guard");
   });
+
+/* BHADEX CONNECT page navigation — view transitions without reloading the active device session */
+(function initPageNavigation() {
+  const pages = {
+    overview: { title: "Overview", description: "Your connected-device workspace.", targets: [".welcome", "#connect", "#how-it-works"] },
+    connect: { title: "Connect devices", description: "Pair your phone and computer with approval.", targets: ["#connect"] },
+    files: { title: "File transfer", description: "Send selected files between approved devices.", targets: ["#fileTransferPanel"] },
+    mirror: { title: "Screen mirroring", description: "View a shared screen with the owner's permission.", targets: ["#screenMirrorPanel"] },
+    calls: { title: "Phone calls", description: "Explore supported call-related options and platform limits.", targets: ["#calls"] },
+    messages: { title: "Messages", description: "Chat between your paired browser sessions.", targets: ["#chatPanel"] },
+    media: { title: "BHADEX LIVE CAM", description: "View the phone camera on the PC and save recordings on the host computer.", targets: ["#mediaPanel"] },
+    remote: { title: "Remote workspace", description: "Use host-approved controls inside the shared workspace.", targets: ["#remoteControlPanel"] },
+    offline: { title: "Offline connection", description: "Pair locally using QR or manual offer and answer exchange.", targets: ["#offlinePanel"] },
+    history: { title: "Activity history", description: "Review activity saved locally in this browser.", targets: ["#historyPanel"] },
+    ideas: { title: "Ideas & tools", description: "Explore innovations, practical tools and the 36–65 catalogue.", targets: ["#innovation", "#innovation20"] },
+    future: { title: "Future Lab", description: "Five original product concepts under development.", targets: ["#futureLab"] },
+    next: { title: "Next Dimension", description: "Five more ambitious multi-device concepts.", targets: ["#nextDimension"] }
+  };
+  const featureRoot = document.querySelector("#features");
+  const main = document.querySelector("main.main");
+  if (!featureRoot || !main) return;
+  const featureChildren = Array.from(featureRoot.children);
+  const topLevel = [document.querySelector(".welcome"), document.querySelector("#connect")].filter(Boolean);
+  const howItWorks = document.querySelector("#how-it-works");
+  const pageTitle = document.querySelector("#pageTitle");
+  const pageDescription = document.querySelector("#pageDescription");
+  const pageCounter = document.querySelector("#pageCounter");
+  const crumb = document.querySelector(".crumb");
+
+  function revealTarget(target) {
+    if (!target) return;
+    let node = target;
+    while (node && node !== featureRoot) {
+      node.hidden = false;
+      node = node.parentElement;
+    }
+    if (target.id === "calls") {
+      const grid = target.parentElement;
+      if (grid) {
+        Array.from(grid.children).forEach(child => { child.hidden = child !== target; });
+        grid.hidden = false;
+      }
+    }
+  }
+  function showPage(route, updateHash = false) {
+    const page = pages[route] || pages.overview;
+    topLevel.forEach(node => { node.hidden = true; });
+    featureChildren.forEach(node => { node.hidden = true; });
+    if (howItWorks) howItWorks.hidden = true;
+    if (route === "overview") {
+      topLevel.forEach(node => { node.hidden = false; });
+      if (howItWorks) revealTarget(howItWorks);
+    }
+    page.targets.forEach(selector => revealTarget(document.querySelector(selector)));
+    if (route === "ideas") {
+      const grid = document.querySelector("#innovationGrid");
+      if (grid) grid.hidden = false;
+    }
+    if (route === "calls") {
+      const featureGrid = document.querySelector(".feature-grid");
+      if (featureGrid) featureGrid.hidden = false;
+    }
+    if (pageTitle) pageTitle.textContent = page.title;
+    if (pageDescription) pageDescription.textContent = page.description;
+    if (crumb) crumb.innerHTML = "Workspace <span>/</span> " + page.title;
+    const routes = Object.keys(pages);
+    const index = routes.indexOf(route) + 1;
+    if (pageCounter) pageCounter.textContent = String(index).padStart(2, "0") + " / " + routes.length;
+    document.querySelectorAll(".nav-link[data-page]").forEach(link => {
+      const active = link.dataset.page === route;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    main.classList.remove("page-enter");
+    void main.offsetWidth;
+    main.classList.add("page-enter");
+    document.querySelector("#sidebar")?.classList.remove("open");
+    if (updateHash && location.hash !== "#page/" + route) history.pushState({ page: route }, "", "#page/" + route);
+  }
+  function routeFromHash() {
+    const hash = location.hash || "#page/overview";
+    if (hash.startsWith("#page/")) return hash.slice(6);
+    const legacy = {
+      "#overview": "overview", "#connect": "connect", "#files": "files",
+      "#mirror": "mirror", "#calls": "calls", "#messages": "messages",
+      "#media": "media", "#remote": "remote", "#innovation": "ideas",
+      "#innovation20": "ideas", "#innovation30Grid": "ideas",
+      "#futureLab": "future", "#nextDimension": "next",
+      "#how-it-works": "overview"
+    };
+    return legacy[hash] || "overview";
+  }
+  document.querySelectorAll(".nav-link[data-page]").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      showPage(link.dataset.page, true);
+    });
+  });
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    if (link.matches(".nav-link[data-page]")) return;
+    link.addEventListener("click", event => {
+      const route = routeFromHash.call(null);
+      const targetHash = link.getAttribute("href");
+      const mapping = {
+        "#connect": "connect", "#files": "files", "#mirror": "mirror",
+        "#calls": "calls", "#messages": "messages", "#media": "media",
+        "#remote": "remote", "#how-it-works": "overview"
+      };
+      const next = mapping[targetHash];
+      if (!next) return;
+      event.preventDefault();
+      showPage(next, true);
+    });
+  });
+  window.addEventListener("hashchange", () => showPage(routeFromHash()));
+  window.addEventListener("popstate", () => showPage(routeFromHash()));
+  showPage(routeFromHash());
+})();
+
 })();
