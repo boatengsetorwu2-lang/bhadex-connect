@@ -57,6 +57,16 @@
           <article class="feature-card" id="media"><span>▷</span><div><h3>Audio & video</h3><p>Real-time media sharing will use browser permissions.</p></div><b>05</b></article>
           <article class="feature-card" id="remote"><span>⌘</span><div><h3>Remote control</h3><p>Only explicitly authorized browser sessions.</p></div><b>06</b></article>
         </div>
+        <div class="transfer-panel" id="fileTransferPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">DIRECT DEVICE SHARING</div><h3>Send a file</h3><p>After pairing, choose a file to send directly to the other browser.</p></div><span class="transfer-lock">PAIR FIRST</span></div>
+          <div class="transfer-controls">
+            <input type="file" id="fileInput" aria-label="Choose a file to send">
+            <button class="primary-btn" id="sendFileBtn" disabled>Send file</button>
+          </div>
+          <p id="transferStatus" class="transfer-status" role="status" aria-live="polite">Not connected. Pair your devices first.</p>
+          <div id="receivedFiles" class="received-files" aria-live="polite"></div>
+          <p class="transfer-note">This version supports files up to 20 MB. Both devices must stay connected until transfer finishes. The receiving user chooses when to download the file.</p>
+        </div>
       </section>
       <section class="section how-section" id="how-it-works"><div class="section-heading"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>How it works</h2></div></div><div class="steps"><div><span>1</span><h3>Open BHADEX CONNECT</h3><p>Open the website on both devices.</p></div><div><span>2</span><h3>Create or enter a code</h3><p>Use a temporary six-digit pairing code.</p></div><div><span>3</span><h3>Approve the request</h3><p>Confirm the other device before pairing.</p></div><div><span>4</span><h3>Start sharing</h3><p>Use supported tools as they become available.</p></div></div></section>
       <footer><a class="brand footer-brand" href="/"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a><span>Private connections. Your permission. Your control.</span><span>© <span id="year"></span> BHADEX CONNECT</span></footer>
