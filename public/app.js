@@ -168,7 +168,8 @@ function resetPeerConnection() {
   if (peerConnection) { try { peerConnection.close(); } catch {} }
   if (screenStream) screenStream.getTracks().forEach(track => track.stop());
   if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
-  screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];\n  remoteControlAllowed = false;
+  screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];
+  remoteControlAllowed = false;
   const remoteMedia = $("#remoteMedia");
   if (remoteMedia) remoteMedia.srcObject = null;
   remoteMediaStream = new MediaStream();
@@ -183,6 +184,10 @@ function resetPeerConnection() {
   dataChannel = null; peerConnection = null; pendingCandidates = []; incomingFile = null;
   setTransferStatus("Not connected. Pair your devices first.");
   $("#sendFileBtn").disabled = true;
+  if ($("#allowRemoteControl")) { $("#allowRemoteControl").checked = false; $("#allowRemoteControl").disabled = true; }
+  if ($("#remoteGuestControls")) $("#remoteGuestControls").hidden = true;
+  if ($("#remoteConnection")) $("#remoteConnection").textContent = "PAIR FIRST";
+  if ($("#remotePointer")) $("#remotePointer").hidden = true;
 }
 async function startPeerConnection(role) {
   resetPeerConnection();
@@ -225,7 +230,8 @@ async function startPeerConnection(role) {
     await peerConnection.setLocalDescription(offer);
     sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
   } else {
-    $("#shareScreenBtn").disabled = true;\n    updateRemoteControlUI();
+    $("#shareScreenBtn").disabled = true;
+    updateRemoteControlUI();
     peerConnection.ondatachannel = event => {
       dataChannel = event.channel;
       configureDataChannel(dataChannel);
@@ -260,7 +266,7 @@ function handleRemoteControlPacket(packet) {
     const field = $("#sharedWorkspace");
     const addition = String(packet.text || "").slice(0, 300);
     if (!addition) return;
-    field.value = (field.value + (field.value ? "\\n" : "") + addition).slice(0, 3000);
+    field.value = (field.value + (field.value ? "\n" : "") + addition).slice(0, 3000);
     setRemoteControlStatus("The paired device added text to the shared note.", "success");
   }
   if (packet.type === "remote-pointer" && pairingRole === "host" && remoteControlAllowed) {
@@ -300,13 +306,17 @@ function configureDataChannel(channel) {
   channel.onopen = () => {
     setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
     $("#sendFileBtn").disabled = false;
+    updateRemoteControlUI();
   };
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
+    remoteControlAllowed = false;
+    updateRemoteControlUI();
     setTransferStatus("File connection closed.");
   };
   channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
-  channel.onmessage = event => {\n    if (typeof event.data === "string") {\n      let packet;\n      try { packet = JSON.parse(event.data); } catch {}\n      if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) { handleRemoteControlPacket(packet); return; }\n    }\n    handleFilePacket(event.data);\n  };
+  channel.onmessage = event => {
+    if (typeof event.data === "string") {\n      let packet;\n      try { packet = JSON.parse(event.data); } catch {}\n      if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) { handleRemoteControlPacket(packet); return; }\n    }\n    handleFilePacket(event.data);\n  };
 }
 
 async function startMediaShare() {
