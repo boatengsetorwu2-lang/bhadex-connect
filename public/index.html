@@ -75,11 +75,26 @@
           <div id="receivedFiles" class="received-files" aria-live="polite"></div>
           <p class="transfer-note">This version supports files up to 20 MB. Both devices must stay connected until transfer finishes. The receiving user chooses when to download the file.</p>
         </div>
-        <div class="transfer-panel" id="mediaPanel">
-          <div class="transfer-panel-heading"><div><div class="eyebrow">LIVE MEDIA SHARING</div><h3>Camera & microphone</h3><p>Share live camera video and microphone audio with the paired device. The other device can watch and listen.</p></div><span class="transfer-lock">PERMISSION REQUIRED</span></div>
-          <div class="media-controls"><button class="primary-btn" id="startMediaBtn" disabled>Start camera & mic</button><span id="mediaStatus" class="transfer-status" role="status" aria-live="polite">Pair devices first. Only the device that created the pairing code can start sharing in this version.</span></div>
-          <video id="remoteMedia" class="remote-screen" autoplay playsinline controls aria-label="Live camera and microphone from the other device"></video>
-          <p class="transfer-note">The browser will ask for camera and microphone permission. Sharing is one-way from the device that created the pairing code. Use Stop sharing to end it. This does not route cellular phone calls.</p>
+        <div class="transfer-panel live-cam-panel" id="mediaPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">BHADEX LIVE CAM</div><h3>Phone camera → PC live view</h3><p>Use your phone as a wireless live camera. Keep the pairing page open on both devices.</p></div><span class="transfer-lock">LIVE VIDEO</span></div>
+          <div class="live-cam-layout">
+            <div class="live-cam-phone">
+              <div class="eyebrow">PHONE CAMERA PREVIEW</div>
+              <video id="localCameraPreview" class="live-cam-preview" autoplay muted playsinline></video>
+              <div class="live-cam-controls">
+                <button class="primary-btn" id="startMediaBtn" disabled>Start Phone Camera</button>
+                <button class="secondary-btn" id="switchCameraBtn" disabled>Switch camera</button>
+                <button class="secondary-btn" id="muteCameraMicBtn" disabled>Mute microphone</button>
+              </div>
+            </div>
+            <div class="live-cam-pc">
+              <div class="eyebrow">LIVE COVERAGE ON PC</div>
+              <video id="remoteMedia" class="live-cam-viewer" autoplay playsinline controls aria-label="Live phone camera feed on the paired PC"></video>
+              <button class="secondary-btn" id="fullscreenLiveCam" type="button">Full screen on PC</button>
+            </div>
+          </div>
+          <p id="mediaStatus" class="transfer-status" role="status" aria-live="polite">Create the pairing code on your phone, then join from your PC. Start Phone Camera on the phone after both devices connect.</p>
+          <p class="transfer-note">Camera and microphone permissions are requested on the phone. The phone must remain awake with this page open. Front/back switching depends on device support. Use Stop sharing to end the live feed. This is a browser camera stream, not cellular-call forwarding.</p>
         </div>
 
         <div class="transfer-panel" id="remoteControlPanel">
