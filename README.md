@@ -137,3 +137,19 @@ The Live Media panel is now a dedicated **BHADEX LIVE CAM** experience. Recommen
 - Both devices need a working connection for the current online pairing flow. The local offline offer/answer mode currently supports file transfer only, not live camera streaming.
 - Camera selection, autoplay, microphone access and full-screen behavior vary by browser and device. Some phones may not expose both cameras to browser capture.
 - The stream is one-way from the device that created the pairing session (the phone in the recommended setup) to the paired PC. It is not carrier-call forwarding or system camera access.
+
+
+## Expanded ideas 36–65
+
+The dashboard now includes all 30 additional concepts (36–65). The feature cards identify what is available, limited, or still planned; a card in the roadmap is not a claim that the feature is already operational.
+
+### Newly working camera tools
+- **Live Cam Pro:** phone camera preview, front/back switch where supported, microphone mute, PC full-screen view and stop controls.
+- **Camera Snapshot:** capture a still image from the active phone camera and download it on that phone.
+- **Live Recording:** record the active phone camera locally using MediaRecorder where supported, then download the WebM recording. Recording is not uploaded to the server or automatically sent to the PC.
+- Existing browser compatibility and permission checks remain available in Device Monitor.
+
+### Other ideas in the catalogue
+Multi-device sessions, device radar, connection map, reconnect shortcuts, multi-camera viewing, two-way intercom, live presentation, voice commands, captions, file search, folder transfer, resumable transfers, file preview, storage dashboard, universal clipboard, drag-and-drop, live document editing, second screen, presentation controller, whiteboard, translation, notification centre, session scheduler, cloud bridge and custom workspace are included in the roadmap. Their availability is marked honestly in the interface.
+
+Browser security boundaries still apply: nearby discovery, carrier-call access, unrestricted device storage, OS-wide remote control, and background camera use cannot be guaranteed by a website. Media recording and camera capture require explicit permission and a supported browser. Local recordings remain on the device unless the user downloads and deliberately transfers them.
