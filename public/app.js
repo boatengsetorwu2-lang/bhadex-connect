@@ -78,6 +78,8 @@ function handlePairMessage(data) {
     isPaired = true;
     setChatEnabled(true);
     setChatStatus("Connected. Messages can be sent now.", "success");
+    recordActivity("Online device paired");
+    notifyUser("BHADEX CONNECT", "A device has paired with this browser.");
     setPairStatus(data.message + " Setting up a direct browser connection…", "success");
     $("#approveBtn").hidden = true;
     $("#rejectBtn").hidden = true;
@@ -462,6 +464,8 @@ function handleFilePacket(packet) {
       link.className = "received-file-link";
       $("#receivedFiles").prepend(link);
       setTransferStatus("File received. Use the download link below to save it.", "success");
+      recordActivity("Received file: " + incomingFile.name);
+      notifyUser("BHADEX CONNECT", "A file has arrived: " + incomingFile.name);
       incomingFile = null;
     }
   } else if (incomingFile) {
@@ -491,6 +495,7 @@ async function sendSelectedFile() {
   }
   dataChannel.send(JSON.stringify({ type: "file-end" }));
   setTransferStatus("File sent successfully.", "success");
+  recordActivity("Sent file: " + file.name);
   $("#fileInput").value = "";
 }
 
@@ -558,3 +563,151 @@ $("#helpBtn").addEventListener("click", () => {
 if ("serviceWorker" in navigator && window.isSecureContext) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/service-worker.js").catch(error => console.warn("Offline support could not be registered:", error)));
 }
+
+
+// Offline local pairing: manual WebRTC offer/answer exchange, no signaling server.
+let offlineRole = null;
+let offlinePeer = null;
+let offlineStage = "idle";
+function setOfflineStatus(message, kind = "") {
+  const el = $("#offlineStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "transfer-status" + (kind ? " " + kind : "");
+}
+function recordActivity(label) {
+  try {
+    const entries = JSON.parse(localStorage.getItem("bhadex-connect-history") || "[]");
+    entries.unshift({ label: String(label).slice(0, 120), at: Date.now() });
+    localStorage.setItem("bhadex-connect-history", JSON.stringify(entries.slice(0, 30)));
+    renderActivityHistory();
+  } catch {}
+}
+function renderActivityHistory() {
+  const host = $("#activityHistory");
+  if (!host) return;
+  let entries = [];
+  try { entries = JSON.parse(localStorage.getItem("bhadex-connect-history") || "[]"); } catch {}
+  host.replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.className = "transfer-note";
+    empty.textContent = "No recent activity on this device.";
+    host.append(empty);
+    return;
+  }
+  entries.forEach(entry => {
+    const item = document.createElement("div");
+    item.className = "activity-item";
+    const label = document.createElement("span");
+    label.textContent = entry.label;
+    const time = document.createElement("time");
+    time.textContent = new Date(entry.at).toLocaleString();
+    item.append(label, time);
+    host.append(item);
+  });
+}
+function notifyUser(title, body) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(title, { body }); } catch {}
+  }
+}
+function waitForIceGathering(pc) {
+  return new Promise(resolve => {
+    if (pc.iceGatheringState === "complete") return resolve();
+    const timer = setTimeout(resolve, 18000);
+    pc.addEventListener("icegatheringstatechange", () => {
+      if (pc.iceGatheringState === "complete") { clearTimeout(timer); resolve(); }
+    });
+  });
+}
+function makeOfflinePeer(role) {
+  if (offlinePeer) offlinePeer.close();
+  if (peerConnection) resetPeerConnection();
+  offlineRole = role;
+  pairingRole = role;
+  offlinePeer = new RTCPeerConnection({ iceServers: [] });
+  peerConnection = offlinePeer;
+  dataChannel = null;
+  offlinePeer.onicecandidate = () => {};
+  offlinePeer.onconnectionstatechange = () => {
+    if (!offlinePeer) return;
+    const state = offlinePeer.connectionState;
+    setOfflineStatus("Local connection: " + state + ".", state === "connected" ? "success" : "");
+    if (state === "connected") {
+      recordActivity("Offline local device connected");
+      notifyUser("BHADEX CONNECT", "Offline device connection is ready.");
+    }
+  };
+  if (role === "host") {
+    dataChannel = offlinePeer.createDataChannel("bhadex-files", { ordered: true });
+    configureDataChannel(dataChannel);
+  } else {
+    offlinePeer.ondatachannel = event => {
+      dataChannel = event.channel;
+      configureDataChannel(dataChannel);
+    };
+  }
+  return offlinePeer;
+}
+$("#offlineCreate").addEventListener("click", async () => {
+  try {
+    const pc = makeOfflinePeer("host");
+    offlineStage = "host-wait-answer";
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    setOfflineStatus("Preparing local offer…");
+    await waitForIceGathering(pc);
+    $("#offlinePayload").value = JSON.stringify(pc.localDescription);
+    setOfflineStatus("Offer ready. Copy it to the other device. On that device, choose Join with an offer and apply it.", "success");
+  } catch (error) { setOfflineStatus("Could not create local offer: " + error.message, "error"); }
+});
+$("#offlineAnswerMode").addEventListener("click", () => {
+  makeOfflinePeer("guest");
+  offlineStage = "guest-needs-offer";
+  setOfflineStatus("Paste the offer from the first device into the box, then tap Apply pasted offer / answer.");
+});
+$("#offlineApply").addEventListener("click", async () => {
+  let description;
+  try { description = JSON.parse($("#offlinePayload").value.trim()); }
+  catch { return setOfflineStatus("That text is not a valid connection code. Copy the complete offer or answer.", "error"); }
+  try {
+    if (offlineRole === "guest" && offlineStage === "guest-needs-offer" && description.type === "offer") {
+      await offlinePeer.setRemoteDescription(description);
+      const answer = await offlinePeer.createAnswer();
+      await offlinePeer.setLocalDescription(answer);
+      setOfflineStatus("Preparing answer…");
+      await waitForIceGathering(offlinePeer);
+      $("#offlinePayload").value = JSON.stringify(offlinePeer.localDescription);
+      offlineStage = "guest-answer-ready";
+      setOfflineStatus("Answer ready. Copy it back to the first device and apply it there.", "success");
+      recordActivity("Offline pairing answer created");
+    } else if (offlineRole === "host" && offlineStage === "host-wait-answer" && description.type === "answer") {
+      await offlinePeer.setRemoteDescription(description);
+      offlineStage = "connected";
+      setOfflineStatus("Answer applied. Waiting for the local peer connection…", "success");
+      recordActivity("Offline pairing answer applied");
+    } else {
+      setOfflineStatus("This is not the expected offer or answer for the current step. Start again if needed.", "error");
+    }
+  } catch (error) { setOfflineStatus("Could not apply connection code: " + error.message, "error"); }
+});
+$("#offlineCopy").addEventListener("click", async () => {
+  const value = $("#offlinePayload").value;
+  if (!value) return setOfflineStatus("There is no connection code to copy yet.", "error");
+  try { await navigator.clipboard.writeText(value); setOfflineStatus("Connection code copied. Send it to the other device using a method available on your local network.", "success"); }
+  catch { setOfflineStatus("Select and copy the connection text manually."); }
+});
+$("#enableNotifications").addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    $("#notificationStatus").textContent = "This browser does not support notifications.";
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  $("#notificationStatus").textContent = permission === "granted" ? "Notifications enabled on this browser." : "Notification permission was not granted.";
+});
+$("#clearHistory").addEventListener("click", () => {
+  localStorage.removeItem("bhadex-connect-history");
+  renderActivityHistory();
+});
+renderActivityHistory();
