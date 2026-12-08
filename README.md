@@ -1,4 +1,4 @@
-# BHADEX CONNECT — Stage 3 direct file transfer
+# BHADEX CONNECT — Stage 4 screen mirroring
 
 Browser-first phone-to-PC connection platform.
 
@@ -11,7 +11,7 @@ Browser-first phone-to-PC connection platform.
 - Host approval or rejection before a session is marked paired
 - WebRTC peer connection with STUN-assisted ICE negotiation
 - Direct browser-to-browser data channel for file transfer
-- File transfer progress and receiver-controlled download link
+- File transfer progress and receiver-controlled download link\n- Permission-based host screen sharing over the existing WebRTC peer connection\n- Remote screen video playback on the paired device
 
 ## Run locally
 Requires Node.js 18 or newer.
@@ -33,7 +33,7 @@ Use a Node.js hosting service that supports persistent WebSocket connections. In
 4. Approve the request on the first device.
 5. Wait until both devices show that the direct connection is ready.
 6. Choose a file (up to 20 MB) on either device and tap **Send file**.
-7. On the receiving device, use the received-file link to save it.
+7. On the receiving device, use the received-file link to save it.\n8. To test screen mirroring, create the pairing code on the device whose screen you want to share. After pairing, choose **Share screen** and approve the browser's screen-sharing prompt. The other device should display the shared screen. Stop sharing using the button or the browser's sharing control.
 
 ## Important limitations
 - Pairing still requires both devices to reach the signaling server over the internet.
@@ -42,7 +42,7 @@ Use a Node.js hosting service that supports persistent WebSocket connections. In
 - The current file transfer limit is 20 MB. Both browser tabs should remain open until transfer completes.
 - Pairing rooms are held in server memory and are designed for a single running server instance; multiple replicas would need shared room storage/pub-sub.
 - Same-Wi-Fi and phone-hotspot offline pairing are not implemented yet.
-- The data channel currently transfers files only; screen mirroring and audio/video are not implemented.
+- Screen mirroring is view-only and, in this version, can be initiated only by the device that created the pairing code. It does not provide remote control.\n- Screen capture requires an explicit browser permission and support varies by device/browser; mobile browsers may not offer the same options as desktop browsers.
 - Screen capture requires explicit user action and browser permission; mobile support varies.
 - A website cannot generally read cellular call state, intercept carrier calls, or control the full phone operating system.
 - Remote control is limited to explicitly authorized browser sessions.
