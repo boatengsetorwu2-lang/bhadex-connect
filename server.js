@@ -1,29 +1,123 @@
 const express = require("express");
+const http = require("http");
 const path = require("path");
+const crypto = require("crypto");
+const WebSocket = require("ws");
 
 const app = express();
+const server = http.createServer(app);
+const wss = new WebSocket.Server({ server, path: "/signal" });
 const PORT = process.env.PORT || 3000;
+const rooms = new Map();
+const CODE_TTL_MS = 5 * 60 * 1000;
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public"), {
-  etag: true,
-  maxAge: "1h"
-}));
+app.use(express.static(path.join(__dirname, "public"), { etag: true, maxAge: "1h" }));
 
 app.get("/api/health", (_req, res) => {
-  res.json({
-    ok: true,
-    name: "BHADEX CONNECT",
-    stage: "foundation",
-    message: "Server is running. Device connection services are not enabled yet."
+  res.json({ ok: true, name: "BHADEX CONNECT", stage: "pairing", pairing: "available", message: "Secure, short-lived pairing signaling is ready." });
+});
+
+function send(ws, payload) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(payload));
+}
+function removeRoom(code) {
+  const room = rooms.get(code);
+  if (!room) return;
+  clearTimeout(room.timer);
+  rooms.delete(code);
+}
+function newCode() {
+  let code;
+  do { code = String(crypto.randomInt(0, 1000000)).padStart(6, "0"); } while (rooms.has(code));
+  return code;
+}
+
+wss.on("connection", (ws) => {
+  ws.isAlive = true;
+  ws.on("pong", () => { ws.isAlive = true; });
+
+  ws.on("message", (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw.toString()); } catch { return send(ws, { type: "error", message: "Invalid message." }); }
+
+    if (msg.type === "create") {
+      if (ws.roomCode) return send(ws, { type: "error", message: "This browser is already in a pairing session." });
+      const code = newCode();
+      const room = { host: ws, guest: null, approved: false, timer: setTimeout(() => {
+        send(room.host, { type: "expired", message: "This pairing code expired. Create a new one." });
+        if (room.guest) send(room.guest, { type: "expired", message: "This pairing code expired." });
+        removeRoom(code);
+      }, CODE_TTL_MS) };
+      ws.roomCode = code;
+      ws.role = "host";
+      rooms.set(code, room);
+      return send(ws, { type: "created", code, expiresIn: CODE_TTL_MS });
+    }
+
+    if (msg.type === "join") {
+      const code = String(msg.code || "").replace(/\D/g, "").slice(0, 6);
+      const room = rooms.get(code);
+      if (!room || room.guest || room.host.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "That code is invalid, expired, or already in use." });
+      if (room.host === ws) return send(ws, { type: "error", message: "You cannot join your own code." });
+      room.guest = ws;
+      ws.roomCode = code;
+      ws.role = "guest";
+      send(ws, { type: "waiting-approval", message: "Request sent. Approve it on the device that created the code." });
+      send(room.host, { type: "join-request", message: "A device wants to connect. Approve only if you recognize it." });
+      return;
+    }
+
+    const code = ws.roomCode;
+    const room = code && rooms.get(code);
+    if (!room) return send(ws, { type: "error", message: "Pairing session is no longer available." });
+
+    if (msg.type === "approve" && ws.role === "host") {
+      if (!room.guest || room.guest.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "No device is waiting." });
+      room.approved = true;
+      clearTimeout(room.timer);
+      send(room.host, { type: "paired", role: "host", message: "Device paired. You can now start a supported sharing session." });
+      send(room.guest, { type: "paired", role: "guest", message: "The other device approved your request." });
+      return;
+    }
+
+    if (msg.type === "reject" && ws.role === "host") {
+      if (room.guest) send(room.guest, { type: "rejected", message: "The pairing request was declined." });
+      send(room.host, { type: "rejected", message: "You declined the pairing request." });
+      if (room.guest) { room.guest.roomCode = null; room.guest.role = null; }
+      room.guest = null;
+      return;
+    }
+
+    if (msg.type === "signal" && room.approved) {
+      const peer = ws.role === "host" ? room.guest : room.host;
+      if (peer) send(peer, { type: "signal", data: msg.data });
+    }
+  });
+
+  ws.on("close", () => {
+    const code = ws.roomCode;
+    const room = code && rooms.get(code);
+    if (!room) return;
+    const peer = ws.role === "host" ? room.guest : room.host;
+    if (peer) {
+      send(peer, { type: "peer-left", message: "The other device disconnected." });
+      peer.roomCode = null;
+      peer.role = null;
+    }
+    removeRoom(code);
   });
 });
 
-app.get("*", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
-});
+const heartbeat = setInterval(() => {
+  for (const ws of wss.clients) {
+    if (!ws.isAlive) { ws.terminate(); continue; }
+    ws.isAlive = false;
+    ws.ping();
+  }
+}, 30000);
+wss.on("close", () => clearInterval(heartbeat));
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`BHADEX CONNECT running on port ${PORT}`);
-});
+app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+server.listen(PORT, "0.0.0.0", () => console.log(`BHADEX CONNECT running on port ${PORT}`));
