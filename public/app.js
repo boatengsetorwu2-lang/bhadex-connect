@@ -15,6 +15,9 @@ let liveMicMuted = false;
 let cameraRecorder = null;
 let cameraRecordingChunks = [];
 let cameraCaptureUrl = null;
+let pcCameraRecorder = null;
+let pcCameraRecordingChunks = [];
+let pcCameraCaptureUrl = null;
 let mediaTransceivers = [];
 let remoteMediaStream = new MediaStream();
 let isPaired = false;
@@ -192,6 +195,15 @@ function resetPeerConnection() {
   const remoteMedia = $("#remoteMedia");
   if (remoteMedia) remoteMedia.srcObject = null;
   remoteMediaStream = new MediaStream();
+  const pcRecordButton = $("#recordPcCameraBtn");
+  if (pcRecordButton) { pcRecordButton.disabled = true; pcRecordButton.textContent = "Record on this PC"; }
+  const pcRecordStatus = $("#pcRecordingStatus");
+  if (pcRecordStatus) pcRecordStatus.textContent = "When the phone camera is live, you can record its incoming feed and save the video on this PC.";
+  const pcRecordLink = $("#pcRecordingDownload");
+  if (pcRecordLink) { pcRecordLink.hidden = true; pcRecordLink.removeAttribute("href"); }
+  if (pcCameraRecorder && pcCameraRecorder.state !== "inactive") { try { pcCameraRecorder.stop(); } catch {} }
+  if (pcCameraCaptureUrl) { URL.revokeObjectURL(pcCameraCaptureUrl); pcCameraCaptureUrl = null; }
+  pcCameraRecordingChunks = [];
   const mediaButton = $("#startMediaBtn");
   if (mediaButton) { mediaButton.disabled = true; mediaButton.textContent = "Start camera & mic"; }
   const mediaStatus = $("#mediaStatus");
@@ -224,6 +236,8 @@ async function startPeerConnection(role) {
     if (target.id === "remoteMedia") {
       if (!remoteMediaStream.getTracks().some(item => item.id === track.id)) remoteMediaStream.addTrack(track);
       target.srcObject = remoteMediaStream;
+      const pcRecordButton = $("#recordPcCameraBtn");
+      if (pcRecordButton && typeof MediaRecorder !== "undefined" && remoteMediaStream.getVideoTracks().length) pcRecordButton.disabled = false;
     } else {
       const incoming = event.streams[0] || new MediaStream([track]);
       if (target.srcObject !== incoming) target.srcObject = incoming;
@@ -537,6 +551,56 @@ function toggleCameraRecording() {
   }
 }
 
+function togglePcCameraRecording() {
+  const button = $("#recordPcCameraBtn");
+  const status = $("#pcRecordingStatus");
+  if (pcCameraRecorder && pcCameraRecorder.state === "recording") {
+    pcCameraRecorder.stop();
+    button.textContent = "Record on this PC";
+    return;
+  }
+  if (!remoteMediaStream.getVideoTracks().length || typeof MediaRecorder === "undefined") {
+    status.textContent = "The incoming phone camera feed is not ready, or this browser does not support recording.";
+    return;
+  }
+  try {
+    const preferred = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9"
+      : MediaRecorder.isTypeSupported("video/webm;codecs=vp8") ? "video/webm;codecs=vp8"
+      : MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "";
+    pcCameraRecorder = new MediaRecorder(remoteMediaStream, preferred ? { mimeType: preferred } : undefined);
+    pcCameraRecordingChunks = [];
+    pcCameraRecorder.ondataavailable = event => { if (event.data && event.data.size) pcCameraRecordingChunks.push(event.data); };
+    pcCameraRecorder.onerror = () => {
+      status.textContent = "This PC browser could not record the incoming camera feed.";
+      button.textContent = "Record on this PC";
+    };
+    pcCameraRecorder.onstop = () => {
+      const type = pcCameraRecorder.mimeType || "video/webm";
+      const blob = new Blob(pcCameraRecordingChunks, { type });
+      pcCameraRecordingChunks = [];
+      if (pcCameraCaptureUrl) URL.revokeObjectURL(pcCameraCaptureUrl);
+      if (blob.size) {
+        pcCameraCaptureUrl = URL.createObjectURL(blob);
+        const link = $("#pcRecordingDownload");
+        link.href = pcCameraCaptureUrl;
+        link.download = "bhadex-live-cam-pc-" + Date.now() + ".webm";
+        link.textContent = "Download recording to this PC";
+        link.hidden = false;
+        status.textContent = "Recording is ready. Select Download recording to save the video on this PC.";
+        recordActivity("Recorded incoming BHADEX LIVE CAM feed on PC");
+      } else {
+        status.textContent = "No recording data was produced.";
+      }
+      button.textContent = "Record on this PC";
+    };
+    pcCameraRecorder.start(1000);
+    button.textContent = "Stop PC recording";
+    status.textContent = "Recording the incoming phone camera feed on this PC. Stop when finished, then download the video.";
+  } catch (error) {
+    status.textContent = "PC recording could not start: " + error.message;
+  }
+}
+
 async function startScreenShare() {
   if (pairingRole !== "host" || !peerConnection || peerConnection.connectionState !== "connected") {
     $("#screenStatus").textContent = "Create the pairing session on this device and wait until both devices are connected.";
@@ -653,6 +717,7 @@ $("#switchCameraBtn")?.addEventListener("click", switchLiveCamera);
 $("#muteCameraMicBtn")?.addEventListener("click", toggleLiveMic);
 $("#cameraSnapshotBtn")?.addEventListener("click", takeCameraSnapshot);
 $("#recordCameraBtn")?.addEventListener("click", toggleCameraRecording);
+$("#recordPcCameraBtn")?.addEventListener("click", togglePcCameraRecording);
 $("#fullscreenLiveCam")?.addEventListener("click", async () => {
   const viewer = $("#remoteMedia");
   try {
