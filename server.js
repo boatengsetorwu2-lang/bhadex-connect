@@ -16,7 +16,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public"), { etag: true, maxAge: "1h" }));
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, name: "BHADEX CONNECT", stage: "pairing", pairing: "available", message: "Secure, short-lived pairing signaling is ready." });
+  res.json({ ok: true, name: "BHADEX CONNECT", stage: "messaging", pairing: "available", messaging: "available", message: "Secure, short-lived pairing signaling is ready." });
 });
 
 function send(ws, payload) {
