@@ -9,6 +9,8 @@ let pendingCandidates = [];
 let incomingFile = null;
 let screenTransceiver = null;
 let screenStream = null;
+let isPaired = false;
+let chatPending = new Map();
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const CHUNK_SIZE = 16 * 1024;
 
@@ -63,15 +65,26 @@ function handlePairMessage(data) {
   } else if (data.type === "waiting-approval") {
     setPairStatus(data.message, "warning");
   } else if (data.type === "paired") {
+    isPaired = true;
+    setChatEnabled(true);
+    setChatStatus("Connected. Messages can be sent now.", "success");
     setPairStatus(data.message + " Setting up a direct browser connection…", "success");
     $("#approveBtn").hidden = true;
     $("#rejectBtn").hidden = true;
     startPeerConnection(data.role).catch(error => setTransferStatus(error.message, "error"));
+  } else if (data.type === "chat") {
+    appendChatMessage(data.text, false, data.sentAt, data.sender);
+  } else if (data.type === "chat-sent") {
+    const pending = chatPending.get(data.clientId);
+    if (pending) {
+      pending.querySelector(".chat-meta").textContent = "Sent · " + formatChatTime(data.sentAt);
+      chatPending.delete(data.clientId);
+    }
   } else if (data.type === "signal") {
     handleRtcSignal(data.data).catch(error => setTransferStatus(error.message, "error"));
   } else if (data.type === "rejected" || data.type === "expired" || data.type === "peer-left" || data.type === "error") {
     setPairStatus(data.message, "error");
-    if (data.type === "peer-left") resetPeerConnection();
+    if (data.type === "peer-left") { isPaired = false; setChatEnabled(false); setChatStatus("Other device disconnected.", "error"); resetPeerConnection(); }
     if (data.type === "expired" || data.type === "rejected") {
       $("#approveBtn").hidden = true;
       $("#rejectBtn").hidden = true;
@@ -79,6 +92,60 @@ function handlePairMessage(data) {
   }
 }
 
+
+function setChatStatus(message, kind = "") {
+  const el = $("#chatStatus");
+  if (!el) return;
+  el.textContent = message;
+  el.className = "transfer-status" + (kind ? " " + kind : "");
+}
+function setChatEnabled(enabled) {
+  $("#chatInput").disabled = !enabled;
+  $("#sendChatBtn").disabled = !enabled;
+  $("#chatConnection").textContent = enabled ? "CONNECTED" : "PAIR FIRST";
+}
+function formatChatTime(timestamp) {
+  return new Date(timestamp || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+function appendChatMessage(message, mine, sentAt, sender) {
+  const list = $("#chatMessages");
+  const bubble = document.createElement("article");
+  bubble.className = "chat-bubble " + (mine ? "mine" : "theirs");
+  const who = document.createElement("strong");
+  who.textContent = mine ? "You" : "Other device";
+  const body = document.createElement("p");
+  body.textContent = String(message || "").slice(0, 1000);
+  const meta = document.createElement("small");
+  meta.className = "chat-meta";
+  meta.textContent = formatChatTime(sentAt);
+  bubble.append(who, body, meta);
+  list.appendChild(bubble);
+  list.scrollTop = list.scrollHeight;
+  return bubble;
+}
+function sendChatMessage(event) {
+  event.preventDefault();
+  const input = $("#chatInput");
+  const message = input.value.trim();
+  if (!message) return;
+  if (!isPaired || !socket || socket.readyState !== WebSocket.OPEN) {
+    setChatStatus("Pair and approve both devices before sending.", "error");
+    return;
+  }
+  const clientId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 80);
+  const bubble = appendChatMessage(message, true, Date.now(), pairingRole);
+  bubble.querySelector(".chat-meta").textContent = "Sending…";
+  chatPending.set(clientId, bubble);
+  sendPairMessage({ type: "chat", text: message, clientId });
+  input.value = "";
+  setChatStatus("Sending message…");
+}
+$("#chatForm").addEventListener("submit", sendChatMessage);
+$("#clearChatBtn").addEventListener("click", () => {
+  $("#chatMessages").replaceChildren();
+  chatPending.clear();
+  setChatStatus("Messages cleared from this browser.");
+});
 
 function setTransferStatus(message, kind = "") {
   const el = $("#transferStatus");
