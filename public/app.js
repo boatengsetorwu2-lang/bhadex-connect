@@ -9,6 +9,8 @@ let pendingCandidates = [];
 let incomingFile = null;
 let screenTransceiver = null;
 let screenStream = null;
+let mediaStream = null;
+let mediaTransceivers = [];
 let isPaired = false;
 let chatPending = new Map();
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -163,7 +165,14 @@ function resetPeerConnection() {
   if (dataChannel) { try { dataChannel.close(); } catch {} }
   if (peerConnection) { try { peerConnection.close(); } catch {} }
   if (screenStream) screenStream.getTracks().forEach(track => track.stop());
-  screenStream = null; screenTransceiver = null;
+  if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+  screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];
+  const remoteMedia = $("#remoteMedia");
+  if (remoteMedia) remoteMedia.srcObject = null;
+  const mediaButton = $("#startMediaBtn");
+  if (mediaButton) { mediaButton.disabled = true; mediaButton.textContent = "Start camera & mic"; }
+  const mediaStatus = $("#mediaStatus");
+  if (mediaStatus) mediaStatus.textContent = "Pair devices first.";
   const remoteScreen = $("#remoteScreen");
   if (remoteScreen) remoteScreen.srcObject = null;
   const shareButton = $("#shareScreenBtn");
@@ -178,12 +187,18 @@ async function startPeerConnection(role) {
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }]
   });
   screenTransceiver = peerConnection.addTransceiver("video", { direction: "recvonly" });
+  const cameraTransceiver = peerConnection.addTransceiver("video", { direction: "recvonly" });
+  const audioTransceiver = peerConnection.addTransceiver("audio", { direction: "recvonly" });
+  mediaTransceivers = [cameraTransceiver, audioTransceiver];
   peerConnection.ontrack = event => {
-    const video = $("#remoteScreen");
-    if (!video) return;
-    video.srcObject = event.streams[0] || new MediaStream([event.track]);
-    video.play().catch(() => {});
-    $("#screenStatus").textContent = "Screen is being shared by the other device.";
+    const track = event.track;
+    const target = track.kind === "audio" || event.transceiver === cameraTransceiver ? $("#remoteMedia") : $("#remoteScreen");
+    if (!target) return;
+    const incoming = event.streams[0] || new MediaStream([track]);
+    if (target.srcObject !== incoming) target.srcObject = incoming;
+    target.play().catch(() => {});
+    if (target.id === "remoteScreen") $("#screenStatus").textContent = "Screen is being shared by the other device.";
+    else $("#mediaStatus").textContent = "Live camera and microphone are being shared.";
   };
   peerConnection.onicecandidate = event => {
     if (event.candidate) sendPairMessage({ type: "signal", data: { candidate: event.candidate } });
@@ -195,6 +210,7 @@ async function startPeerConnection(role) {
   };
   if (role === "host") {
     $("#shareScreenBtn").disabled = false;
+    $("#startMediaBtn").disabled = false;
     dataChannel = peerConnection.createDataChannel("bhadex-files", { ordered: true });
     configureDataChannel(dataChannel);
     const offer = await peerConnection.createOffer();
@@ -223,6 +239,56 @@ function configureDataChannel(channel) {
   channel.onmessage = event => handleFilePacket(event.data);
 }
 
+async function startMediaShare() {
+  if (pairingRole !== "host" || !peerConnection || peerConnection.connectionState !== "connected") {
+    $("#mediaStatus").textContent = "Create the pairing session on this device and wait until both devices are connected.";
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("#mediaStatus").textContent = "This browser does not support camera and microphone access.";
+    return;
+  }
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    const videoTrack = mediaStream.getVideoTracks()[0];
+    const audioTrack = mediaStream.getAudioTracks()[0];
+    const videoTransceiver = mediaTransceivers.find(item => item.receiver.track.kind === "video");
+    const audioTransceiver = mediaTransceivers.find(item => item.receiver.track.kind === "audio");
+    if (videoTransceiver && videoTrack) {
+      await videoTransceiver.sender.replaceTrack(videoTrack);
+      videoTransceiver.direction = "sendonly";
+    }
+    if (audioTransceiver && audioTrack) {
+      await audioTransceiver.sender.replaceTrack(audioTrack);
+      audioTransceiver.direction = "sendonly";
+    }
+    for (const track of mediaStream.getTracks()) track.addEventListener("ended", stopMediaShare, { once: true });
+    await renegotiateScreen();
+    $("#startMediaBtn").textContent = "Stop sharing";
+    $("#mediaStatus").textContent = "Your camera and microphone are being shared. Tap Stop sharing to end.";
+  } catch (error) {
+    if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+    mediaStream = null;
+    $("#mediaStatus").textContent = error.name === "NotAllowedError" ? "Camera or microphone permission was not granted." : error.message;
+  }
+}
+async function stopMediaShare() {
+  if (!mediaStream) return;
+  const old = mediaStream;
+  mediaStream = null;
+  old.getTracks().forEach(track => track.stop());
+  if (peerConnection && pairingRole === "host") {
+    for (const transceiver of mediaTransceivers) {
+      try {
+        await transceiver.sender.replaceTrack(null);
+        transceiver.direction = "recvonly";
+      } catch (error) { console.warn("Could not stop media track:", error); }
+    }
+    try { await renegotiateScreen(); } catch (error) { console.warn("Could not update media session:", error); }
+  }
+  $("#startMediaBtn").textContent = "Start camera & mic";
+  $("#mediaStatus").textContent = "Camera and microphone sharing stopped.";
+}
 async function renegotiateScreen() {
   if (!peerConnection || !screenTransceiver || pairingRole !== "host") return;
   if (peerConnection.signalingState !== "stable") {
@@ -341,6 +407,7 @@ async function sendSelectedFile() {
 
 $("#sendFileBtn").addEventListener("click", sendSelectedFile);
 $("#shareScreenBtn").addEventListener("click", () => screenStream ? stopScreenShare() : startScreenShare());
+$("#startMediaBtn").addEventListener("click", () => mediaStream ? stopMediaShare() : startMediaShare());
 $("#pairBtn").addEventListener("click", () => {
   modal.hidden = false;
   setPairActions("start");
