@@ -96,3 +96,13 @@ The bundled QR generator is MIT-licensed; see `public/QR-LIBRARY-LICENSE.txt`.
 ### BHADEX PULSE SHARE — camera-free exchange
 
 The offline pairing panel includes **Send with device sharing**. On browsers that support the Web Share API, it opens the device's native share sheet so the user can choose a locally available method such as Quick Share or Bluetooth. The recipient pastes the received offer/answer text into the connection-data field and applies it. If native text sharing is unavailable, the site downloads a small `.txt` file that can be sent using the device's own sharing tools. This does not itself discover nearby devices or guarantee that a particular sharing method is available; device and browser support vary. The original QR and manual-copy methods remain available. Both devices still need to share the same local network for the direct WebRTC connection.
+
+
+
+## BHADEX innovation hub — 15 signature technologies
+
+The dashboard includes a cross-platform feature hub for BHADEX RADAR, SOUND LINK, TAP CODE, MESH, INSTANT DROP, UNIVERSAL CLIPBOARD, NOTIFICATION BRIDGE, LIVE WHITEBOARD, WORKSPACE SYNC, MULTI-SCREEN, PRESENTATION REMOTE, DEVICE HEALTH, PRIVATE VAULT, OFFLINE MODE and COMMAND CENTRE.
+
+The hub labels features by their real implementation state. Existing tools are linked directly; planned and experimental features are not presented as operational. The **Check this device** action reports browser API support for WebRTC, data channels, camera/microphone, screen capture, native sharing, QR detection, clipboard writing, notifications, service workers and local storage. Results are a browser capability check, not a guarantee that every operating-system feature is available.
+
+Current limitations: the server still supports one guest per pairing room; offline mode currently provides local offer/answer exchange and direct file transfer only; the audio sound-modem, nearby-device radar, multi-device mesh, cross-device clipboard, collaborative whiteboard, multi-screen, presentation remote and encrypted vault still need implementation and cross-browser testing. System-wide phone notifications, carrier-call forwarding and unrestricted OS control are not available to an ordinary website.
