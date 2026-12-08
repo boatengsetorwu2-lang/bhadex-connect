@@ -1,37 +1,44 @@
-# BHADEX CONNECT — Stage 1 foundation
+# BHADEX CONNECT — Stage 2 pairing
 
-This is the first browser-first website foundation. It is not yet a functioning phone-to-PC connection service.
+Browser-first phone-to-PC connection platform.
 
 ## Included
-- Responsive dark dashboard
-- Navigation for planned features
-- Online/offline status indicator
-- PWA manifest and service worker app-shell caching
-- Basic Express server and health endpoint
-
-## Requirements
-- Node.js 18 or newer
-- npm
+- Responsive dashboard and PWA app-shell caching
+- Express server and health endpoint at `/api/health`
+- WebSocket pairing endpoint at `/signal`
+- Six-digit pairing codes that expire after five minutes
+- One guest device per pairing room
+- Host approval or rejection before a session is marked paired
+- WebSocket signaling relay reserved for later WebRTC data/media negotiation
 
 ## Run locally
+Requires Node.js 18 or newer.
+
 ```bash
 npm install
 npm start
 ```
+
 Open `http://localhost:3000`.
 
 ## Deployment
-Deploy this folder as a Node web service. Build command: `npm install`. Start command: `npm start`.
+Use a Node.js hosting service that supports persistent WebSocket connections. Install dependencies with `npm install` and start with `npm start`. HTTPS is required for secure browser APIs; WebSocket automatically uses WSS when the site is served over HTTPS.
 
-For service workers and browser device APIs, deploy behind HTTPS. The service worker caches the website shell after its first successful online visit. It does not make network-dependent features work offline.
+## Pairing test
+1. Open the deployed website in two separate devices or browser sessions.
+2. On the first device, choose **Start pairing** and create a code.
+3. On the second device, enter the six-digit code and request to pair.
+4. Approve the request on the first device.
+5. Both screens should report that pairing is established.
 
-## Important platform limits
-- WebRTC peer connections need a signaling path to exchange connection details. For internet-free first-time pairing, we must implement a local signaling path or a user-mediated pairing exchange.
-- Browser local-network access and device discovery vary by browser and operating system. A website cannot reliably scan arbitrary LAN devices.
-- Screen capture requires an explicit user action and browser permission; mobile browser support varies.
-- Browsers cannot generally read cellular call state, intercept carrier calls, or route ordinary phone calls to a PC without operating-system support or a companion app.
-- Browser-based remote control is limited to pages/sessions that the user has explicitly authorized. A website cannot silently take over a phone or computer.
-- iOS and Android impose different restrictions on file access, background work, messaging, Bluetooth and screen capture.
+Pairing rooms are held in server memory and expire after five minutes. This initial implementation is intended for a single running server instance; multiple replicas would need shared room storage/pub-sub.
 
-## Next stage
-Implement secure device pairing and connection signaling. Do not present the UI's planned features as operational until the corresponding services have been implemented and tested.
+## Current limitations
+- Pairing requires both devices to have internet access to reach the signaling server.
+- The current pairing handshake does not yet transfer files, mirror screens, or establish a WebRTC media/data connection.
+- Same-Wi-Fi and phone-hotspot offline pairing are not implemented yet.
+- Screen capture requires explicit user action and browser permission; mobile support varies.
+- A website cannot generally read cellular call state, intercept carrier calls, or control the full phone operating system.
+- Remote control is limited to explicitly authorized browser sessions.
+
+Do not describe a feature as operational until it has been implemented and tested on the target browsers and devices.
