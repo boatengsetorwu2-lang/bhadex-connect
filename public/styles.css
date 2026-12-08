@@ -107,3 +107,23 @@
 .offline-scanner{display:block;width:100%;max-height:280px;aspect-ratio:4/3;object-fit:cover;background:#050912;border-radius:10px;margin-top:12px}
 .offline-scanner[hidden]{display:none}
 @media(max-width:650px){.offline-qr-layout{grid-template-columns:1fr}.offline-qr{min-height:190px}}
+
+/* BHADEX CONNECT innovation hub and compatibility diagnostics */
+.innovation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.innovation-card{display:flex;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#101d30,#0b1422)}
+.innovation-number{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;background:#183047;color:var(--cyan);font-size:11px;font-weight:800}
+.innovation-card h3{margin:1px 0 7px;font-size:12px;letter-spacing:.045em}
+.innovation-card p{margin:0 0 12px;color:#9eafc6;font-size:11px;line-height:1.55}
+.feature-state{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border:1px solid #34465e;border-radius:20px;color:#b8c9df;font-size:10px;font-weight:700;text-decoration:none}
+.feature-state.available{border-color:#27665f;color:#8be3ce}
+.feature-state.limited{border-color:#6b5b2d;color:#e9d18a}
+.feature-state.experimental{border-color:#564b83;color:#c7b5ff}
+.feature-state.planned{color:#a8b4c6}
+.capability-summary{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1727;color:#dce8f8;font-size:12px}
+.capability-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;margin-top:12px}
+.capability-item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #24344a;font-size:11px}
+.capability-item b{white-space:nowrap;font-size:10px}
+.capability-yes{color:#8be3ce}
+.capability-no{color:#e9a7a7}
+@media(max-width:900px){.innovation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.innovation-grid,.capability-list{grid-template-columns:1fr}.innovation-card{padding:13px}}
