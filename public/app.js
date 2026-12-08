@@ -12,6 +12,9 @@ let screenStream = null;
 let mediaStream = null;
 let liveCameraFacing = "environment";
 let liveMicMuted = false;
+let cameraRecorder = null;
+let cameraRecordingChunks = [];
+let cameraCaptureUrl = null;
 let mediaTransceivers = [];
 let remoteMediaStream = new MediaStream();
 let isPaired = false;
@@ -171,6 +174,7 @@ function resetPeerConnection() {
   if (dataChannel) { try { dataChannel.close(); } catch {} }
   if (peerConnection) { try { peerConnection.close(); } catch {} }
   if (screenStream) screenStream.getTracks().forEach(track => track.stop());
+  if (cameraRecorder && cameraRecorder.state !== "inactive") { try { cameraRecorder.stop(); } catch {} }
   if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
   screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];
   liveCameraFacing = "environment"; liveMicMuted = false;
@@ -180,6 +184,10 @@ function resetPeerConnection() {
   if (switchCameraButton) switchCameraButton.disabled = true;
   const muteCameraButton = $("#muteCameraMicBtn");
   if (muteCameraButton) { muteCameraButton.disabled = true; muteCameraButton.textContent = "Mute microphone"; }
+  const snapshotButton = $("#cameraSnapshotBtn");
+  if (snapshotButton) snapshotButton.disabled = true;
+  const recordButton = $("#recordCameraBtn");
+  if (recordButton) { recordButton.disabled = true; recordButton.textContent = "Start recording"; }
   remoteControlAllowed = false;
   const remoteMedia = $("#remoteMedia");
   if (remoteMedia) remoteMedia.srcObject = null;
@@ -384,6 +392,8 @@ async function startMediaShare() {
     $("#switchCameraBtn").disabled = false;
     $("#muteCameraMicBtn").disabled = !audioTrack;
     $("#muteCameraMicBtn").textContent = "Mute microphone";
+    $("#cameraSnapshotBtn").disabled = false;
+    $("#recordCameraBtn").disabled = typeof MediaRecorder === "undefined";
     $("#mediaStatus").textContent = audioTrack ? "LIVE: your phone camera and microphone are streaming to the paired PC." : "LIVE: your phone camera is streaming to the paired PC. Microphone is unavailable or permission was declined.";
     recordActivity("BHADEX LIVE CAM started");
   } catch (error) {
@@ -455,9 +465,78 @@ async function stopMediaShare() {
   $("#switchCameraBtn").disabled = true;
   $("#muteCameraMicBtn").disabled = true;
   $("#muteCameraMicBtn").textContent = "Mute microphone";
+  $("#cameraSnapshotBtn").disabled = true;
+  $("#recordCameraBtn").disabled = true;
   $("#mediaStatus").textContent = "Phone camera sharing stopped.";
   recordActivity("BHADEX LIVE CAM stopped");
 }
+
+function saveCameraCapture(blob, filename, label) {
+  if (cameraCaptureUrl) URL.revokeObjectURL(cameraCaptureUrl);
+  cameraCaptureUrl = URL.createObjectURL(blob);
+  const link = $("#cameraCaptureDownload");
+  link.href = cameraCaptureUrl;
+  link.download = filename;
+  link.textContent = "Download " + label;
+  link.hidden = false;
+  $("#cameraCaptureStatus").textContent = label + " is ready. Choose Download to save it on this device.";
+}
+function takeCameraSnapshot() {
+  const video = $("#localCameraPreview");
+  if (!mediaStream || !video || video.readyState < 2 || !video.videoWidth) {
+    $("#cameraCaptureStatus").textContent = "Start the phone camera and wait for the preview before taking a snapshot.";
+    return;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const context = canvas.getContext("2d");
+  context.drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob(blob => {
+    if (!blob) {
+      $("#cameraCaptureStatus").textContent = "Could not create the snapshot in this browser.";
+      return;
+    }
+    saveCameraCapture(blob, "bhadex-live-cam-" + Date.now() + ".jpg", "camera snapshot");
+    recordActivity("Captured BHADEX LIVE CAM snapshot");
+  }, "image/jpeg", 0.92);
+}
+function toggleCameraRecording() {
+  const button = $("#recordCameraBtn");
+  if (cameraRecorder && cameraRecorder.state === "recording") {
+    cameraRecorder.stop();
+    button.textContent = "Start recording";
+    return;
+  }
+  if (!mediaStream || typeof MediaRecorder === "undefined") {
+    $("#cameraCaptureStatus").textContent = "Recording is unavailable. Start the camera and use a browser that supports MediaRecorder.";
+    return;
+  }
+  try {
+    const preferred = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9"
+      : MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "";
+    cameraRecorder = new MediaRecorder(mediaStream, preferred ? { mimeType: preferred } : undefined);
+    cameraRecordingChunks = [];
+    cameraRecorder.ondataavailable = event => { if (event.data && event.data.size) cameraRecordingChunks.push(event.data); };
+    cameraRecorder.onerror = () => { $("#cameraCaptureStatus").textContent = "The browser could not record this camera stream."; button.textContent = "Start recording"; };
+    cameraRecorder.onstop = () => {
+      const type = cameraRecorder.mimeType || "video/webm";
+      const blob = new Blob(cameraRecordingChunks, { type });
+      cameraRecordingChunks = [];
+      if (blob.size) {
+        saveCameraCapture(blob, "bhadex-live-cam-" + Date.now() + ".webm", "camera recording");
+        recordActivity("Recorded BHADEX LIVE CAM video");
+      } else $("#cameraCaptureStatus").textContent = "No recording data was produced.";
+      button.textContent = mediaStream ? "Start recording" : "Recording stopped";
+    };
+    cameraRecorder.start(1000);
+    button.textContent = "Stop recording";
+    $("#cameraCaptureStatus").textContent = "Recording this phone's camera locally. Tap Stop recording when finished.";
+  } catch (error) {
+    $("#cameraCaptureStatus").textContent = "Recording could not start: " + error.message;
+  }
+}
+
 async function startScreenShare() {
   if (pairingRole !== "host" || !peerConnection || peerConnection.connectionState !== "connected") {
     $("#screenStatus").textContent = "Create the pairing session on this device and wait until both devices are connected.";
@@ -572,6 +651,8 @@ $("#shareScreenBtn").addEventListener("click", () => screenStream ? stopScreenSh
 $("#startMediaBtn").addEventListener("click", () => mediaStream ? stopMediaShare() : startMediaShare());
 $("#switchCameraBtn")?.addEventListener("click", switchLiveCamera);
 $("#muteCameraMicBtn")?.addEventListener("click", toggleLiveMic);
+$("#cameraSnapshotBtn")?.addEventListener("click", takeCameraSnapshot);
+$("#recordCameraBtn")?.addEventListener("click", toggleCameraRecording);
 $("#fullscreenLiveCam")?.addEventListener("click", async () => {
   const viewer = $("#remoteMedia");
   try {
