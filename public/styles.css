@@ -64,3 +64,9 @@
 .chat-footer button{white-space:nowrap}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:600px){.chat-compose{flex-direction:column}.chat-compose button{width:100%}.chat-footer{align-items:stretch;flex-direction:column}}
+
+/* Stage 6: live camera and microphone sharing */
+.media-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
+.media-controls .transfer-status{flex:1;min-width:220px;margin:0}
+.media-controls button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.media-controls{align-items:stretch;flex-direction:column}.media-controls button{width:100%}.media-controls .transfer-status{min-width:0}}
