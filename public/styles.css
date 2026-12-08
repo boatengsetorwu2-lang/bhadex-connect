@@ -176,3 +176,9 @@
 .future-lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .future-lab-grid .innovation-card{min-height:150px}
 @media(max-width:560px){.future-lab-grid{grid-template-columns:1fr}}
+
+
+/* Save incoming phone camera recordings on the receiving PC */
+.pc-record-controls{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1727}
+.pc-record-controls .primary-btn{width:100%}
+#pcRecordingDownload{display:inline-flex;width:max-content;max-width:100%}
