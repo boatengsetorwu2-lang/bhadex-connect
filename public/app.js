@@ -839,3 +839,165 @@ function runBhadexCapabilityCheck() {
 }
 const capabilityButton = $("#runCapabilityCheck");
 if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabilityCheck);
+
+
+/* BHADEX ideas 16–35: local browser tools and honest connection diagnostics. */
+(function initInnovationTools() {
+  const byId = id => document.getElementById(id);
+  const profileKey = "bhadex-connect-device-profile";
+  const tasksKey = "bhadex-connect-tasks";
+
+  function showRouteStatus() {
+    const output = byId("routeStatus");
+    if (!output) return;
+    const online = navigator.onLine;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const hints = [];
+    if (connection && connection.effectiveType) hints.push("Connection hint: " + connection.effectiveType);
+    if (connection && Number.isFinite(connection.downlink)) hints.push("Estimated downlink: " + connection.downlink + " Mbps");
+    output.textContent = (online ? "Browser reports online." : "Browser reports offline.") + (hints.length ? " " + hints.join(" · ") : " No detailed network estimate is exposed by this browser.");
+    output.className = "transfer-status " + (online ? "success" : "error");
+  }
+  byId("refreshRoute")?.addEventListener("click", showRouteStatus);
+  window.addEventListener("online", showRouteStatus);
+  window.addEventListener("offline", showRouteStatus);
+  showRouteStatus();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(profileKey) || "null");
+    if (saved) {
+      if (byId("deviceGroup")) byId("deviceGroup").value = saved.group || "Personal";
+      if (byId("deviceLabel")) byId("deviceLabel").value = saved.label || "";
+      if (byId("deviceProfileStatus")) byId("deviceProfileStatus").textContent = "Saved locally: " + (saved.label || "This device") + " · " + (saved.group || "Personal");
+    }
+  } catch {}
+  byId("saveDeviceProfile")?.addEventListener("click", () => {
+    const profile = { group: byId("deviceGroup").value, label: byId("deviceLabel").value.trim() };
+    try {
+      localStorage.setItem(profileKey, JSON.stringify(profile));
+      byId("deviceProfileStatus").textContent = "Saved on this browser: " + (profile.label || "This device") + " · " + profile.group;
+      if (typeof recordActivity === "function") recordActivity("Saved local device profile");
+    } catch {
+      byId("deviceProfileStatus").textContent = "Could not save. Check browser storage settings.";
+    }
+  });
+
+  let tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem(tasksKey) || "[]"); if (!Array.isArray(tasks)) tasks = []; } catch {}
+  function renderTasks() {
+    const list = byId("taskList");
+    if (!list) return;
+    list.replaceChildren();
+    tasks.forEach((task, index) => {
+      const item = document.createElement("li");
+      if (task.done) item.classList.add("done");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = !!task.done;
+      checkbox.setAttribute("aria-label", "Mark task complete");
+      checkbox.addEventListener("change", () => {
+        tasks[index].done = checkbox.checked;
+        persistTasks();
+      });
+      const label = document.createElement("span");
+      label.textContent = task.text;
+      item.append(checkbox, label);
+      list.append(item);
+    });
+  }
+  function persistTasks() {
+    try { localStorage.setItem(tasksKey, JSON.stringify(tasks.slice(0, 50))); } catch {}
+    renderTasks();
+  }
+  byId("taskForm")?.addEventListener("submit", event => {
+    event.preventDefault();
+    const input = byId("taskInput");
+    const value = input.value.trim();
+    if (!value) return;
+    tasks.unshift({ text: value.slice(0, 120), done: false });
+    tasks = tasks.slice(0, 50);
+    input.value = "";
+    persistTasks();
+  });
+  byId("clearTasks")?.addEventListener("click", () => { tasks = []; persistTasks(); });
+  renderTasks();
+
+  let scannerUrl = null;
+  byId("scannerInput")?.addEventListener("change", event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      byId("scannerStatus").textContent = "Choose an image file.";
+      return;
+    }
+    if (scannerUrl) URL.revokeObjectURL(scannerUrl);
+    scannerUrl = URL.createObjectURL(file);
+    byId("scannerPreview").src = scannerUrl;
+    byId("scannerPreview").hidden = false;
+    byId("scannerStatus").textContent = "Photo selected: " + file.name + ". Use the file transfer panel to send it.";
+  });
+
+  byId("convertImage")?.addEventListener("click", () => {
+    const file = byId("convertInput").files && byId("convertInput").files[0];
+    const status = byId("convertStatus");
+    const link = byId("convertedDownload");
+    link.hidden = true;
+    if (!file || !file.type.startsWith("image/")) {
+      status.textContent = "Choose a supported image first.";
+      return;
+    }
+    const sourceUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Canvas is unavailable.");
+        const format = byId("convertFormat").value;
+        if (format === "image/jpeg") {
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        context.drawImage(img, 0, 0);
+        canvas.toBlob(blob => {
+          URL.revokeObjectURL(sourceUrl);
+          if (!blob) {
+            status.textContent = "This image could not be converted in the browser.";
+            return;
+          }
+          const outputUrl = URL.createObjectURL(blob);
+          link.href = outputUrl;
+          link.download = file.name.replace(/\\.[^.]+$/, "") + (format === "image/jpeg" ? ".jpg" : ".png");
+          link.textContent = "Download " + link.download;
+          link.hidden = false;
+          status.textContent = "Image converted locally. No file was uploaded.";
+        }, format, 0.92);
+      } catch (error) {
+        URL.revokeObjectURL(sourceUrl);
+        status.textContent = "Conversion failed: " + error.message;
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(sourceUrl);
+      status.textContent = "The selected image could not be opened.";
+    };
+    img.src = sourceUrl;
+  });
+
+  byId("endSession")?.addEventListener("click", () => {
+    try { resetPeerConnection(); } catch {}
+    isPaired = false;
+    currentCode = "";
+    if (socket) {
+      try { socket.close(); } catch {}
+      socket = null;
+    }
+    try { stopOfflineScanner(); } catch {}
+    if (byId("sessionGuardStatus")) byId("sessionGuardStatus").textContent = "This browser's active connection has been ended. Start a new pairing when ready.";
+    if (typeof setChatEnabled === "function") setChatEnabled(false);
+    if (typeof setChatStatus === "function") setChatStatus("Session ended on this device.");
+    if (typeof recordActivity === "function") recordActivity("Session ended using Session Guard");
+  });
+})();
