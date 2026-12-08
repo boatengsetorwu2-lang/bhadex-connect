@@ -712,7 +712,8 @@ async function scanOfflineQr() {
 }
 $("#offlineScanStart").addEventListener("click", scanOfflineQr);
 $("#offlineScanStop").addEventListener("click", stopOfflineScanner);
-\n$("#offlineCreate").addEventListener("click", async () => {
+
+$("#offlineCreate").addEventListener("click", async () => {
   try {
     const pc = makeOfflinePeer("host");
     offlineStage = "host-wait-answer";
@@ -721,13 +722,15 @@ $("#offlineScanStop").addEventListener("click", stopOfflineScanner);
     setOfflineStatus("Preparing local offer…");
     await waitForIceGathering(pc);
     $("#offlinePayload").value = JSON.stringify(pc.localDescription);
-    setOfflineStatus("Offer ready. Copy it to the other device. On that device, choose Join with an offer and apply it.", "success");
+    renderOfflineQr($("#offlinePayload").value);
+    setOfflineStatus("Offer ready. Show this QR to the other device and scan it there.", "success");
   } catch (error) { setOfflineStatus("Could not create local offer: " + error.message, "error"); }
 });
 $("#offlineAnswerMode").addEventListener("click", () => {
+  $("#offlineQr").textContent = "Scan the offer QR from the first device. Your answer QR will appear here.";
   makeOfflinePeer("guest");
   offlineStage = "guest-needs-offer";
-  setOfflineStatus("Paste the offer from the first device into the box, then tap Apply pasted offer / answer.");
+  setOfflineStatus("Scan the offer QR from the first device, then tap Apply connection data. Manual paste is also available.");
 });
 $("#offlineApply").addEventListener("click", async () => {
   let description;
@@ -741,8 +744,9 @@ $("#offlineApply").addEventListener("click", async () => {
       setOfflineStatus("Preparing answer…");
       await waitForIceGathering(offlinePeer);
       $("#offlinePayload").value = JSON.stringify(offlinePeer.localDescription);
+      renderOfflineQr($("#offlinePayload").value);
       offlineStage = "guest-answer-ready";
-      setOfflineStatus("Answer ready. Copy it back to the first device and apply it there.", "success");
+      setOfflineStatus("Answer ready. Show this QR to the first device and scan it there.", "success");
       recordActivity("Offline pairing answer created");
     } else if (offlineRole === "host" && offlineStage === "host-wait-answer" && description.type === "answer") {
       await offlinePeer.setRemoteDescription(description);
