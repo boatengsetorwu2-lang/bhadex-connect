@@ -46,3 +46,21 @@
 .screen-controls button:disabled{opacity:.45;cursor:not-allowed}
 .remote-screen{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:contain;background:#050912;border:1px solid #31445f;border-radius:12px;margin-top:12px}
 @media(max-width:600px){.screen-controls{align-items:stretch;flex-direction:column}.screen-controls button{width:100%}.screen-controls .transfer-status{min-width:0}}
+
+/* Stage 5: paired-device messaging */
+.chat-messages{display:flex;flex-direction:column;gap:10px;max-height:340px;min-height:100px;overflow:auto;padding:14px;margin-top:16px;border:1px solid var(--line);border-radius:12px;background:#091321}
+.chat-bubble{max-width:min(82%,520px);padding:10px 12px;border:1px solid #30445f;border-radius:12px;background:#142238;overflow-wrap:anywhere}
+.chat-bubble.mine{align-self:flex-end;background:#183747;border-color:#28616a}
+.chat-bubble.theirs{align-self:flex-start}
+.chat-bubble strong{display:block;font-size:10px;color:#9de4df;margin-bottom:5px}
+.chat-bubble p{font-size:12px;line-height:1.5;margin:0;color:var(--text);white-space:pre-wrap}
+.chat-bubble .chat-meta{display:block;text-align:right;font-size:9px;color:#91a2ba;margin-top:7px}
+.chat-compose{display:flex;gap:10px;margin:12px 0}
+.chat-compose input{flex:1;min-width:0;padding:12px 14px;border:1px solid #40516d;border-radius:10px;background:#091321;color:#fff;font:inherit;font-size:12px}
+.chat-compose input:focus{outline:2px solid #5de0dc55;border-color:var(--cyan)}
+.chat-compose button:disabled,.chat-compose input:disabled{opacity:.45;cursor:not-allowed}
+.chat-footer{display:flex;align-items:center;gap:10px}
+.chat-footer .transfer-status{flex:1}
+.chat-footer button{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){.chat-compose{flex-direction:column}.chat-compose button{width:100%}.chat-footer{align-items:stretch;flex-direction:column}}
