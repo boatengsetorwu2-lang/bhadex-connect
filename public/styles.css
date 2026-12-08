@@ -147,3 +147,16 @@
 .tool-preview{display:block;width:100%;max-height:220px;object-fit:contain;margin-top:12px;border-radius:10px;background:#050912}
 .danger-btn{border-color:#7b3d4a!important;color:#ffb6c0!important}
 @media(max-width:650px){.tool-grid{grid-template-columns:1fr}.task-compose{flex-direction:column}.task-compose button{width:100%}}
+
+
+/* BHADEX LIVE CAM — phone camera to paired PC viewer */
+.live-cam-panel{border-color:#28516a;background:linear-gradient(145deg,#101f30,#0a1422)}
+.live-cam-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px;margin:16px 0}
+.live-cam-phone,.live-cam-pc{min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#081321}
+.live-cam-preview,.live-cam-viewer{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#02070d;border-radius:10px;margin:10px 0}
+.live-cam-preview{transform:scaleX(1)}
+.live-cam-viewer{min-height:190px}
+.live-cam-controls{display:flex;flex-wrap:wrap;gap:8px}
+.live-cam-controls button{flex:1 1 130px}
+#fullscreenLiveCam{width:100%}
+@media(max-width:720px){.live-cam-layout{grid-template-columns:1fr}.live-cam-viewer{min-height:160px}.live-cam-controls{display:grid;grid-template-columns:1fr 1fr}.live-cam-controls #startMediaBtn{grid-column:1/-1}}
