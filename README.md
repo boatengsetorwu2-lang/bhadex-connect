@@ -183,3 +183,8 @@ BHADEX CONNECT now has dedicated browser pages with persistent sidebar navigatio
 - `/help.html` — How it works
 
 Each route is a separate HTML page and browser URL, not just an anchor scroll on one long screen. The shared page shell keeps the pairing, transfer and media controls available to the same application code. The service worker app shell caches the pages for previously loaded offline navigation.
+
+
+## Separate workspace pages and transitions
+
+BHADEX CONNECT now presents each major tool as its own focused workspace screen: Overview, Connect Devices, File Transfer, Screen Mirroring, Messages, Live Camera, Remote Workspace, Offline Connection, Activity History, Innovations, Future Lab, Next Dimension and How It Works. The left navigation switches views with a short transition, updates the URL hash, supports browser Back/Forward, and closes the mobile sidebar after selection. The views remain inside one browser app so an active peer connection is not intentionally discarded just because the user changes screens.
