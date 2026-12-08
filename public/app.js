@@ -761,7 +761,7 @@ $("#offlineApply").addEventListener("click", async () => {
 $("#offlineShare").addEventListener("click", async () => {
   const value = $("#offlinePayload").value.trim();
   if (!value) return setOfflineStatus("Create or receive a connection offer/answer first.", "error");
-  const shareText = "BHADEX CONNECT local pairing data\\n" + value;
+  const shareText = value;
   if (navigator.share) {
     try {
       await navigator.share({ title: "BHADEX CONNECT pairing", text: shareText });
