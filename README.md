@@ -48,3 +48,15 @@ Use a Node.js hosting service that supports persistent WebSocket connections. In
 - Remote control is limited to explicitly authorized browser sessions.
 
 Do not describe a feature as operational until it has been tested on the target browsers and devices.
+
+
+## Stage 5 — paired-device messaging
+
+- Text messages can be sent in either direction after the other device approves pairing.
+- The WebSocket server relays messages only to the approved peer in that temporary room.
+- Message text is limited to 1,000 characters, with a basic per-connection rate limit.
+- Messages show local timestamps and a sent acknowledgement.
+- Clear chat removes the visible conversation from that browser.
+- Chat history is not stored on the server or persisted across reloads.
+- Both devices must remain connected to the pairing server; this version is not offline messaging.
+- Do not send passwords or other sensitive information.
