@@ -201,3 +201,15 @@ body[data-page] .main > #offlinePanel,
 body[data-page] .main > #historyPanel{margin-top:24px}
 body[data-page] .main > .section{animation:pageReveal .22s ease-out}
 @keyframes pageReveal{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+
+/* Multi-page workspace screens and transitions */
+[hidden]{display:none!important}
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0 24px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#101f31,#0b1524)}
+.page-heading h2{margin:5px 0;font-size:clamp(22px,3vw,30px)}
+.page-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.page-counter{flex:none;padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:var(--cyan);font-size:11px;font-weight:700}
+.main.page-enter{animation:bhadexPageEnter .28s ease both}
+@keyframes bhadexPageEnter{from{opacity:.55;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.nav-link[aria-current="page"]{background:rgba(65,190,220,.12);color:#eafaff;border-color:rgba(65,190,220,.28)}
+@media(prefers-reduced-motion:reduce){.main.page-enter{animation:none}}
