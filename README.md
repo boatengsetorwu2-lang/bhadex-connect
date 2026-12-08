@@ -125,3 +125,15 @@ The dashboard now includes the second set of 20 ideas with explicit availability
 Two-way voice chat, live translation, a full drawing annotation layer, shared task synchronization, a full file manager, synchronized media playback, resumable large-file transfers, advanced transfer optimization, automatic nearby discovery and multi-device routing still need further engineering and testing. The current transfer limit remains 20 MB; Large File Mode is not enabled. No feature can bypass browser permissions or operating-system restrictions.
 
 The device label, task list and local settings stay in this browser only. They are not cloud-synced and may be removed when browser site data is cleared. The camera/photo picker only provides files the user explicitly selects. Network information is only a browser hint, not a guarantee of speed or connectivity.
+
+
+## BHADEX LIVE CAM — phone camera to PC
+
+The Live Media panel is now a dedicated **BHADEX LIVE CAM** experience. Recommended setup: create the temporary pairing code on the phone, join from the PC, approve the PC on the phone, then tap **Start Phone Camera** on the phone. The phone displays a local camera preview while the PC displays the incoming live video stream.
+
+- Uses browser camera and microphone permissions over HTTPS and WebRTC.
+- Includes a phone-side preview, front/back camera switch where supported, microphone mute, stop control and a PC full-screen viewing control.
+- The phone must keep the browser page open and remain connected; mobile battery-saving or background-tab behavior may interrupt streaming.
+- Both devices need a working connection for the current online pairing flow. The local offline offer/answer mode currently supports file transfer only, not live camera streaming.
+- Camera selection, autoplay, microphone access and full-screen behavior vary by browser and device. Some phones may not expose both cameras to browser capture.
+- The stream is one-way from the device that created the pairing session (the phone in the recommended setup) to the paired PC. It is not carrier-call forwarding or system camera access.
