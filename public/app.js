@@ -650,7 +650,69 @@ function makeOfflinePeer(role) {
   }
   return offlinePeer;
 }
-$("#offlineCreate").addEventListener("click", async () => {
+let offlineScanStream = null;
+let offlineScanTimer = null;
+function renderOfflineQr(payload) {
+  const target = $("#offlineQr");
+  target.replaceChildren();
+  try {
+    const node = QRCode({ msg: payload, dim: 280, pad: 4, ecl: "L", ecb: 0 });
+    target.appendChild(node);
+    setOfflineStatus("QR ready. Let the other device scan this code. Keep this screen open until pairing completes.", "success");
+  } catch (error) {
+    target.textContent = "This connection description is too large for one QR code. Use the manual copy/paste option below.";
+    setOfflineStatus("QR could not be generated: " + error.message + ". Use manual copy/paste.", "error");
+  }
+}
+async function stopOfflineScanner() {
+  if (offlineScanTimer) clearTimeout(offlineScanTimer);
+  offlineScanTimer = null;
+  if (offlineScanStream) offlineScanStream.getTracks().forEach(track => track.stop());
+  offlineScanStream = null;
+  const video = $("#offlineScanner");
+  video.pause();
+  video.srcObject = null;
+  video.hidden = true;
+  $("#offlineScanStop").hidden = true;
+  $("#offlineScanStart").hidden = false;
+}
+async function scanOfflineQr() {
+  if (!("BarcodeDetector" in window)) {
+    $("#offlineScanStatus").textContent = "QR scanning is not supported in this browser. Use another browser with QR detection or paste the connection data manually.";
+    return;
+  }
+  try {
+    const detector = new BarcodeDetector({ formats: ["qr_code"] });
+    offlineScanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    const video = $("#offlineScanner");
+    video.srcObject = offlineScanStream;
+    video.hidden = false;
+    await video.play();
+    $("#offlineScanStart").hidden = true;
+    $("#offlineScanStop").hidden = false;
+    $("#offlineScanStatus").textContent = "Point the camera at the other device's BHADEX QR code.";
+    const scan = async () => {
+      if (!offlineScanStream) return;
+      try {
+        const codes = await detector.detect(video);
+        if (codes.length && codes[0].rawValue) {
+          $("#offlinePayload").value = codes[0].rawValue;
+          $("#offlineScanStatus").textContent = "QR captured. Tap Apply connection data to continue.";
+          await stopOfflineScanner();
+          return;
+        }
+      } catch {}
+      offlineScanTimer = setTimeout(scan, 220);
+    };
+    scan();
+  } catch (error) {
+    $("#offlineScanStatus").textContent = "Could not open the camera: " + error.message + ". Check camera permission or use manual paste.";
+    await stopOfflineScanner();
+  }
+}
+$("#offlineScanStart").addEventListener("click", scanOfflineQr);
+$("#offlineScanStop").addEventListener("click", stopOfflineScanner);
+\n$("#offlineCreate").addEventListener("click", async () => {
   try {
     const pc = makeOfflinePeer("host");
     offlineStage = "host-wait-answer";
