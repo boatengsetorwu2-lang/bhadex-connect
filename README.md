@@ -167,3 +167,19 @@ The PC viewer now has its own **Record on this PC** control. After the phone has
 ## BHADEX NEXT DIMENSION — ideas 71–75
 
 The dashboard adds five roadmap concepts: **BHADEX HOLOSPACE** (multi-panel PC control room), **BHADEX TELEPORT** (move selected workspace context between devices), **BHADEX SHADOW DEVICE** (live capability and session status card), **BHADEX EYES EVERYWHERE** (approved multi-camera wall), and **BHADEX MISSION CONTROL** (visual multi-device workflow builder). All five are labelled Concept · Planned. The current signaling server still supports one guest per pairing room, so multi-camera and multi-device operation require a future architecture upgrade. Camera access must remain explicit and approved by each device owner.
+
+
+## Multi-page workspace navigation
+
+BHADEX CONNECT now has dedicated browser pages with persistent sidebar navigation and short page transitions:
+- `/index.html` — Overview
+- `/connect.html` — Connect devices
+- `/tools.html` — Device tools (file transfer, screen mirroring, live camera, chat and approved workspace controls)
+- `/offline.html` — Offline local pairing
+- `/history.html` — Local activity history
+- `/innovations.html` — Innovation catalogue
+- `/future-lab.html` — Future Lab concepts
+- `/next-dimension.html` — Concepts 71–75
+- `/help.html` — How it works
+
+Each route is a separate HTML page and browser URL, not just an anchor scroll on one long screen. The shared page shell keeps the pairing, transfer and media controls available to the same application code. The service worker app shell caches the pages for previously loaded offline navigation.
