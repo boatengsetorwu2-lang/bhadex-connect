@@ -67,6 +67,17 @@
           <div id="receivedFiles" class="received-files" aria-live="polite"></div>
           <p class="transfer-note">This version supports files up to 20 MB. Both devices must stay connected until transfer finishes. The receiving user chooses when to download the file.</p>
         </div>
+        <div class="transfer-panel chat-panel" id="chatPanel">
+          <div class="transfer-panel-heading"><div><div class="eyebrow">DEVICE MESSAGING</div><h3>Messages</h3><p>Send text between your approved phone and computer while both are connected.</p></div><span class="transfer-lock" id="chatConnection">PAIR FIRST</span></div>
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <form class="chat-compose" id="chatForm">
+            <label class="sr-only" for="chatInput">Write a message</label>
+            <input id="chatInput" type="text" maxlength="1000" autocomplete="off" placeholder="Write a message…" disabled required>
+            <button class="primary-btn" id="sendChatBtn" type="submit" disabled>Send</button>
+          </form>
+          <div class="chat-footer"><span id="chatStatus" class="transfer-status" role="status" aria-live="polite">Pair and approve both devices to start messaging.</span><button class="secondary-btn" id="clearChatBtn" type="button">Clear chat</button></div>
+          <p class="transfer-note">Messages are relayed through the connection server and are not saved as chat history. Clear chat removes messages from this browser only. Do not send passwords or sensitive information.</p>
+        </div>
       </section>
       <section class="section how-section" id="how-it-works"><div class="section-heading"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>How it works</h2></div></div><div class="steps"><div><span>1</span><h3>Open BHADEX CONNECT</h3><p>Open the website on both devices.</p></div><div><span>2</span><h3>Create or enter a code</h3><p>Use a temporary six-digit pairing code.</p></div><div><span>3</span><h3>Approve the request</h3><p>Confirm the other device before pairing.</p></div><div><span>4</span><h3>Start sharing</h3><p>Use supported tools as they become available.</p></div></div></section>
       <footer><a class="brand footer-brand" href="/"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a><span>Private connections. Your permission. Your control.</span><span>© <span id="year"></span> BHADEX CONNECT</span></footer>
