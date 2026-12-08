@@ -160,3 +160,13 @@
 .live-cam-controls button{flex:1 1 130px}
 #fullscreenLiveCam{width:100%}
 @media(max-width:720px){.live-cam-layout{grid-template-columns:1fr}.live-cam-viewer{min-height:160px}.live-cam-controls{display:grid;grid-template-columns:1fr 1fr}.live-cam-controls #startMediaBtn{grid-column:1/-1}}
+
+
+/* Expanded ideas catalogue 36–65 and camera capture controls */
+.ideas-heading{margin-top:28px}
+#innovation30Grid{margin-bottom:22px}
+#innovation30Grid .innovation-card{min-height:160px}
+.live-cam-controls #cameraSnapshotBtn,.live-cam-controls #recordCameraBtn{flex:1 1 145px}
+#cameraCaptureStatus{margin:10px 0 6px}
+#cameraCaptureDownload{display:inline-flex;margin-top:6px}
+@media(max-width:720px){#innovation30Grid{grid-template-columns:1fr}}
