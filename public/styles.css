@@ -182,3 +182,22 @@
 .pc-record-controls{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1727}
 .pc-record-controls .primary-btn{width:100%}
 #pcRecordingDownload{display:inline-flex;width:max-content;max-width:100%}
+
+
+/* Multi-page navigation: each route shows its own workspace screen */
+body[data-page] .main{min-width:0}
+body[data-page] .main > .topbar{display:flex}
+body[data-page="overview"] .main > :not(.topbar):not(.welcome,#connect){display:none!important}
+body[data-page="connect"] .main > :not(.topbar):not(#connect){display:none!important}
+body[data-page="tools"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="offline"] .main > :not(.topbar):not(#offlinePanel){display:none!important}
+body[data-page="history"] .main > :not(.topbar):not(#historyPanel){display:none!important}
+body[data-page="innovations"] .main > :not(.topbar):not(#innovation,#innovation20,#innovation30Grid){display:none!important}
+body[data-page="future-lab"] .main > :not(.topbar):not(#futureLab){display:none!important}
+body[data-page="next-dimension"] .main > :not(.topbar):not(#nextDimension){display:none!important}
+body[data-page="help"] .main > :not(.topbar):not(#how-it-works){display:none!important}
+body[data-page] .main > #features{margin-top:8px}
+body[data-page] .main > #offlinePanel,
+body[data-page] .main > #historyPanel{margin-top:24px}
+body[data-page] .main > .section{animation:pageReveal .22s ease-out}
+@keyframes pageReveal{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
