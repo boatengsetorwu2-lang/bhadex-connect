@@ -170,3 +170,9 @@
 #cameraCaptureStatus{margin:10px 0 6px}
 #cameraCaptureDownload{display:inline-flex;margin-top:6px}
 @media(max-width:720px){#innovation30Grid{grid-template-columns:1fr}}
+
+
+/* BHADEX FUTURE LAB — five original roadmap concepts */
+.future-lab-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.future-lab-grid .innovation-card{min-height:150px}
+@media(max-width:560px){.future-lab-grid{grid-template-columns:1fr}}
