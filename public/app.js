@@ -47,6 +47,12 @@ function connectSocket() {
     });
     socket.addEventListener("close", () => {
       if (!modal.hidden) setPairStatus("Connection to the pairing server closed. Reopen pairing to try again.", "error");
+      if (isPaired) {
+        isPaired = false;
+        setChatEnabled(false);
+        setChatStatus("Connection lost. Pair the devices again.", "error");
+        resetPeerConnection();
+      }
     });
   });
 }
