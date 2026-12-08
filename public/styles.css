@@ -127,3 +127,23 @@
 .capability-no{color:#e9a7a7}
 @media(max-width:900px){.innovation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.innovation-grid,.capability-list{grid-template-columns:1fr}.innovation-card{padding:13px}}
+
+
+/* Ideas 16–35: practical browser-local tools */
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.tool-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0b1727}
+.tool-card h3{font-size:13px;margin:0 0 12px}
+.tool-card input[type="text"],.tool-card input[type="file"],.tool-card select{display:block;width:100%;min-width:0;margin:7px 0 10px;padding:10px;border:1px solid #40516d;border-radius:9px;background:#091321;color:#eaf2ff;font:inherit;font-size:11px}
+.tool-card select{color-scheme:dark}
+.tool-card button{margin-top:8px}
+.tool-card .transfer-status{margin-top:10px}
+.task-compose{display:flex;gap:8px;margin:8px 0}
+.task-compose input{flex:1;min-width:0;padding:10px;border:1px solid #40516d;border-radius:9px;background:#091321;color:#fff;font:inherit;font-size:11px}
+.task-compose button{white-space:nowrap;margin:0}
+.task-list{display:grid;gap:7px;padding:0;margin:12px 0;list-style:none}
+.task-list li{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #263a53;border-radius:8px;font-size:11px;color:#dce8f8}
+.task-list input{accent-color:var(--cyan)}
+.task-list li.done span{text-decoration:line-through;color:#8090a8}
+.tool-preview{display:block;width:100%;max-height:220px;object-fit:contain;margin-top:12px;border-radius:10px;background:#050912}
+.danger-btn{border-color:#7b3d4a!important;color:#ffb6c0!important}
+@media(max-width:650px){.tool-grid{grid-template-columns:1fr}.task-compose{flex-direction:column}.task-compose button{width:100%}}
