@@ -39,3 +39,10 @@
 .received-file-link{display:block;padding:11px 13px;border-radius:9px;background:#173047;color:#9de9e0;font-size:12px;text-decoration:underline;overflow-wrap:anywhere}
 .transfer-note{font-size:10px;line-height:1.6;color:#8292aa;margin:12px 0 0}
 @media(max-width:600px){.transfer-panel{padding:17px}.transfer-panel-heading{flex-direction:column}.transfer-controls{align-items:stretch;flex-direction:column}.transfer-controls input{width:100%}.transfer-controls button{width:100%}}
+
+/* Stage 4: permission-based screen mirroring */
+.screen-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
+.screen-controls .transfer-status{flex:1;min-width:220px;margin:0}
+.screen-controls button:disabled{opacity:.45;cursor:not-allowed}
+.remote-screen{display:block;width:100%;max-height:520px;aspect-ratio:16/9;object-fit:contain;background:#050912;border:1px solid #31445f;border-radius:12px;margin-top:12px}
+@media(max-width:600px){.screen-controls{align-items:stretch;flex-direction:column}.screen-controls button{width:100%}.screen-controls .transfer-status{min-width:0}}
