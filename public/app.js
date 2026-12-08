@@ -1280,6 +1280,8 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
 
 /* BHADEX CONNECT page navigation — view transitions without reloading the active device session */
 (function initPageNavigation() {
+  // Dedicated HTML routes handle navigation; keep this legacy hash router only for the old shell.
+  if (document.body.dataset.page) return;
   const pages = {
     overview: { title: "Overview", description: "Your connected-device workspace.", targets: [".welcome", "#connect", "#how-it-works"] },
     connect: { title: "Connect devices", description: "Pair your phone and computer with approval.", targets: ["#connect"] },
