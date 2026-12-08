@@ -10,6 +10,8 @@ let incomingFile = null;
 let screenTransceiver = null;
 let screenStream = null;
 let mediaStream = null;
+let liveCameraFacing = "environment";
+let liveMicMuted = false;
 let mediaTransceivers = [];
 let remoteMediaStream = new MediaStream();
 let isPaired = false;
@@ -171,6 +173,13 @@ function resetPeerConnection() {
   if (screenStream) screenStream.getTracks().forEach(track => track.stop());
   if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
   screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];
+  liveCameraFacing = "environment"; liveMicMuted = false;
+  const localPreview = $("#localCameraPreview");
+  if (localPreview) localPreview.srcObject = null;
+  const switchCameraButton = $("#switchCameraBtn");
+  if (switchCameraButton) switchCameraButton.disabled = true;
+  const muteCameraButton = $("#muteCameraMicBtn");
+  if (muteCameraButton) { muteCameraButton.disabled = true; muteCameraButton.textContent = "Mute microphone"; }
   remoteControlAllowed = false;
   const remoteMedia = $("#remoteMedia");
   if (remoteMedia) remoteMedia.srcObject = null;
@@ -178,7 +187,7 @@ function resetPeerConnection() {
   const mediaButton = $("#startMediaBtn");
   if (mediaButton) { mediaButton.disabled = true; mediaButton.textContent = "Start camera & mic"; }
   const mediaStatus = $("#mediaStatus");
-  if (mediaStatus) mediaStatus.textContent = "Pair devices first.";
+  if (mediaStatus) mediaStatus.textContent = "Create the pairing code on your phone, then join from your PC.";
   const remoteScreen = $("#remoteScreen");
   if (remoteScreen) remoteScreen.srcObject = null;
   const shareButton = $("#shareScreenBtn");
@@ -224,6 +233,7 @@ async function startPeerConnection(role) {
     if (["failed", "disconnected"].includes(peerConnection.connectionState)) setTransferStatus("Direct connection interrupted. Try pairing again.", "error");
   };
   if (role === "host") {
+    $("#mediaStatus").textContent = "Phone connected. Tap Start Phone Camera to begin live coverage on your PC.";
     $("#shareScreenBtn").disabled = false;
     $("#startMediaBtn").disabled = false;
     dataChannel = peerConnection.createDataChannel("bhadex-files", { ordered: true });
@@ -232,6 +242,7 @@ async function startPeerConnection(role) {
     await peerConnection.setLocalDescription(offer);
     sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
   } else {
+    $("#mediaStatus").textContent = "PC viewer connected. Start Phone Camera on the phone to see its live feed here.";
     $("#shareScreenBtn").disabled = true;
     updateRemoteControlUI();
     peerConnection.ondatachannel = event => {
@@ -332,42 +343,98 @@ function configureDataChannel(channel) {
 
 async function startMediaShare() {
   if (pairingRole !== "host" || !peerConnection || peerConnection.connectionState !== "connected") {
-    $("#mediaStatus").textContent = "Create the pairing session on this device and wait until both devices are connected.";
+    $("#mediaStatus").textContent = "Create the pairing session on your phone and wait until the PC is connected.";
     return;
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    $("#mediaStatus").textContent = "This browser does not support camera and microphone access.";
+    $("#mediaStatus").textContent = "This browser does not support camera access. Try a current browser over HTTPS.";
     return;
   }
   try {
-    mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    liveCameraFacing = "environment";
+    liveMicMuted = false;
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: liveCameraFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: true
+    });
     const videoTrack = mediaStream.getVideoTracks()[0];
     const audioTrack = mediaStream.getAudioTracks()[0];
     const videoTransceiver = mediaTransceivers.find(item => item.receiver.track.kind === "video");
     const audioTransceiver = mediaTransceivers.find(item => item.receiver.track.kind === "audio");
-    if (videoTransceiver && videoTrack) {
-      await videoTransceiver.sender.replaceTrack(videoTrack);
-      videoTransceiver.direction = "sendonly";
-    }
+    if (!videoTrack || !videoTransceiver) throw new Error("The phone camera did not provide a video track.");
+    await videoTransceiver.sender.replaceTrack(videoTrack);
+    videoTransceiver.direction = "sendonly";
     if (audioTransceiver && audioTrack) {
       await audioTransceiver.sender.replaceTrack(audioTrack);
       audioTransceiver.direction = "sendonly";
     }
+    const localPreview = $("#localCameraPreview");
+    if (localPreview) localPreview.srcObject = mediaStream;
+    if (audioTrack) audioTrack.enabled = true;
     for (const track of mediaStream.getTracks()) track.addEventListener("ended", stopMediaShare, { once: true });
     await renegotiateScreen();
-    $("#startMediaBtn").textContent = "Stop sharing";
-    $("#mediaStatus").textContent = "Your camera and microphone are being shared. Tap Stop sharing to end.";
+    $("#startMediaBtn").textContent = "Stop Phone Camera";
+    $("#switchCameraBtn").disabled = false;
+    $("#muteCameraMicBtn").disabled = !audioTrack;
+    $("#muteCameraMicBtn").textContent = "Mute microphone";
+    $("#mediaStatus").textContent = "LIVE: your phone camera is streaming to the paired PC.";
+    recordActivity("BHADEX LIVE CAM started");
   } catch (error) {
     if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
     mediaStream = null;
-    $("#mediaStatus").textContent = error.name === "NotAllowedError" ? "Camera or microphone permission was not granted." : error.message;
+    const localPreview = $("#localCameraPreview");
+    if (localPreview) localPreview.srcObject = null;
+    $("#mediaStatus").textContent = error.name === "NotAllowedError"
+      ? "Camera or microphone permission was not granted. Allow access in the phone browser and try again."
+      : error.message;
   }
+}
+async function switchLiveCamera() {
+  if (!mediaStream || pairingRole !== "host" || !peerConnection) return;
+  const nextFacing = liveCameraFacing === "environment" ? "user" : "environment";
+  const button = $("#switchCameraBtn");
+  button.disabled = true;
+  try {
+    const replacementStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { exact: nextFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    const newTrack = replacementStream.getVideoTracks()[0];
+    const oldTrack = mediaStream.getVideoTracks()[0];
+    const videoTransceiver = mediaTransceivers.find(item => item.receiver.track.kind === "video");
+    if (!newTrack || !videoTransceiver) throw new Error("The selected camera is unavailable.");
+    await videoTransceiver.sender.replaceTrack(newTrack);
+    if (oldTrack) {
+      mediaStream.removeTrack(oldTrack);
+      oldTrack.stop();
+    }
+    mediaStream.addTrack(newTrack);
+    newTrack.addEventListener("ended", stopMediaShare, { once: true });
+    liveCameraFacing = nextFacing;
+    $("#localCameraPreview").srcObject = mediaStream;
+    $("#mediaStatus").textContent = nextFacing === "user" ? "Front camera is live on the PC." : "Back camera is live on the PC.";
+  } catch (error) {
+    $("#mediaStatus").textContent = "Camera switch is not supported by this device/browser: " + error.message;
+  } finally {
+    button.disabled = !mediaStream;
+  }
+}
+function toggleLiveMic() {
+  if (!mediaStream) return;
+  const audioTrack = mediaStream.getAudioTracks()[0];
+  if (!audioTrack) return;
+  liveMicMuted = !liveMicMuted;
+  audioTrack.enabled = !liveMicMuted;
+  $("#muteCameraMicBtn").textContent = liveMicMuted ? "Unmute microphone" : "Mute microphone";
+  $("#mediaStatus").textContent = liveMicMuted ? "Video is live on the PC. Phone microphone is muted." : "Video and microphone are live on the PC.";
 }
 async function stopMediaShare() {
   if (!mediaStream) return;
   const old = mediaStream;
   mediaStream = null;
   old.getTracks().forEach(track => track.stop());
+  const localPreview = $("#localCameraPreview");
+  if (localPreview) localPreview.srcObject = null;
   if (peerConnection && pairingRole === "host") {
     for (const transceiver of mediaTransceivers) {
       try {
@@ -377,18 +444,12 @@ async function stopMediaShare() {
     }
     try { await renegotiateScreen(); } catch (error) { console.warn("Could not update media session:", error); }
   }
-  $("#startMediaBtn").textContent = "Start camera & mic";
-  $("#mediaStatus").textContent = "Camera and microphone sharing stopped.";
-}
-async function renegotiateScreen() {
-  if (!peerConnection || !screenTransceiver || pairingRole !== "host") return;
-  if (peerConnection.signalingState !== "stable") {
-    setTransferStatus("Please wait for the current connection update to finish, then try again.", "error");
-    return;
-  }
-  const offer = await peerConnection.createOffer();
-  await peerConnection.setLocalDescription(offer);
-  sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
+  $("#startMediaBtn").textContent = "Start Phone Camera";
+  $("#switchCameraBtn").disabled = true;
+  $("#muteCameraMicBtn").disabled = true;
+  $("#muteCameraMicBtn").textContent = "Mute microphone";
+  $("#mediaStatus").textContent = "Phone camera sharing stopped.";
+  recordActivity("BHADEX LIVE CAM stopped");
 }
 async function startScreenShare() {
   if (pairingRole !== "host" || !peerConnection || peerConnection.connectionState !== "connected") {
@@ -502,6 +563,17 @@ async function sendSelectedFile() {
 $("#sendFileBtn").addEventListener("click", sendSelectedFile);
 $("#shareScreenBtn").addEventListener("click", () => screenStream ? stopScreenShare() : startScreenShare());
 $("#startMediaBtn").addEventListener("click", () => mediaStream ? stopMediaShare() : startMediaShare());
+$("#switchCameraBtn")?.addEventListener("click", switchLiveCamera);
+$("#muteCameraMicBtn")?.addEventListener("click", toggleLiveMic);
+$("#fullscreenLiveCam")?.addEventListener("click", async () => {
+  const viewer = $("#remoteMedia");
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (viewer.requestFullscreen) await viewer.requestFullscreen();
+    else if (viewer.webkitEnterFullscreen) viewer.webkitEnterFullscreen();
+    else $("#mediaStatus").textContent = "Full-screen viewing is not supported in this browser.";
+  } catch (error) { $("#mediaStatus").textContent = "Could not enter full screen: " + error.message; }
+});
 $("#pairBtn").addEventListener("click", () => {
   modal.hidden = false;
   setPairActions("start");
