@@ -184,32 +184,28 @@
 #pcRecordingDownload{display:inline-flex;width:max-content;max-width:100%}
 
 
-/* Multi-page navigation: each route shows its own workspace screen */
-body[data-page] .main{min-width:0}
-body[data-page] .main > .topbar{display:flex}
-body[data-page="overview"] .main > :not(.topbar):not(.welcome,#connect){display:none!important}
+/* Multi-page workspace screens with animated transitions */
+body[data-page="overview"] .main > :not(.topbar):not(.welcome){display:none!important}
 body[data-page="connect"] .main > :not(.topbar):not(#connect){display:none!important}
 body[data-page="tools"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="tools"] #features > .transfer-panel{display:none!important}
+body[data-page="files"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="files"] #features > :not(.section-heading):not(#fileTransferPanel){display:none!important}
+body[data-page="screen"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="screen"] #features > :not(.section-heading):not(#screenMirrorPanel){display:none!important}
+body[data-page="messages"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="messages"] #features > :not(.section-heading):not(#chatPanel){display:none!important}
+body[data-page="live-cam"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="live-cam"] #features > :not(.section-heading):not(#mediaPanel){display:none!important}
+body[data-page="remote"] .main > :not(.topbar):not(#features){display:none!important}
+body[data-page="remote"] #features > :not(.section-heading):not(#remoteControlPanel){display:none!important}
 body[data-page="offline"] .main > :not(.topbar):not(#offlinePanel){display:none!important}
 body[data-page="history"] .main > :not(.topbar):not(#historyPanel){display:none!important}
-body[data-page="innovations"] .main > :not(.topbar):not(#innovation,#innovation20,#innovation30Grid){display:none!important}
+body[data-page="innovations"] .main > :not(.topbar):not(#innovation):not(#innovation20):not(#innovation30Grid){display:none!important}
 body[data-page="future-lab"] .main > :not(.topbar):not(#futureLab){display:none!important}
 body[data-page="next-dimension"] .main > :not(.topbar):not(#nextDimension){display:none!important}
 body[data-page="help"] .main > :not(.topbar):not(#how-it-works){display:none!important}
-body[data-page] .main > #features{margin-top:8px}
-body[data-page] .main > #offlinePanel,
-body[data-page] .main > #historyPanel{margin-top:24px}
-body[data-page] .main > .section{animation:pageReveal .22s ease-out}
-@keyframes pageReveal{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-
-
-/* Multi-page workspace screens and transitions */
-[hidden]{display:none!important}
-.page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0 24px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#101f31,#0b1524)}
-.page-heading h2{margin:5px 0;font-size:clamp(22px,3vw,30px)}
-.page-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}
-.page-counter{flex:none;padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:var(--cyan);font-size:11px;font-weight:700}
-.main.page-enter{animation:bhadexPageEnter .28s ease both}
-@keyframes bhadexPageEnter{from{opacity:.55;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-.nav-link[aria-current="page"]{background:rgba(65,190,220,.12);color:#eafaff;border-color:rgba(65,190,220,.28)}
-@media(prefers-reduced-motion:reduce){.main.page-enter{animation:none}}
+body[data-page] .main > #features,body[data-page] .main > #offlinePanel,body[data-page] .main > #historyPanel{margin-top:24px}
+.page-transition{animation:bhadexViewTransition .28s ease both}
+@keyframes bhadexViewTransition{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.page-transition{animation:none}}
