@@ -7,7 +7,7 @@ Browser-first phone-to-PC connection platform.
 - Express server and health endpoint at `/api/health`
 - WebSocket pairing endpoint at `/signal`
 - Six-digit pairing codes that expire after five minutes
-- One guest device per pairing room
+- Up to eight individually approved guest devices per pairing room
 - Host approval or rejection before a session is marked paired
 - WebRTC peer connection with STUN-assisted ICE negotiation
 - Direct browser-to-browser data channel for file transfer
@@ -41,10 +41,10 @@ Use a Node.js hosting service that supports persistent WebSocket connections. In
 ## Important limitations
 - Pairing still requires both devices to reach the signaling server over the internet.
 - File bytes travel peer-to-peer through WebRTC when the network path permits; the app server relays connection setup messages, not the file contents.
-- STUN-only connectivity is not guaranteed on every mobile carrier, Wi-Fi, firewall, or NAT. A production TURN relay may be needed for difficult networks and has hosting/bandwidth costs.
+- STUN-only connectivity is not guaranteed on every mobile carrier, Wi-Fi, firewall, or NAT. Optional TURN relay settings are documented below; TURN has hosting/bandwidth costs.
 - The current file transfer limit is 20 MB. Both browser tabs should remain open until transfer completes.
 - Pairing rooms are held in server memory and are designed for a single running server instance; multiple replicas would need shared room storage/pub-sub.
-- Same-Wi-Fi and phone-hotspot offline pairing are not implemented yet.
+- Manual same-Wi-Fi and phone-hotspot pairing is available through the offline offer/answer workflow; both devices still need to share a local network.
 - Screen mirroring is view-only and, in this version, can be initiated only by the device that created the pairing code. It does not provide remote control.
 - Screen capture requires an explicit browser permission and support varies by device/browser; mobile browsers may not offer the same options as desktop browsers.
 - Screen capture requires explicit user action and browser permission; mobile support varies.
@@ -68,7 +68,7 @@ Do not describe a feature as operational until it has been tested on the target 
 
 ## Stage 6 — live camera and microphone sharing
 
-- The device that created the pairing code can share its camera and microphone to the approved peer.
+- Each approved mesh device can explicitly share its camera and microphone with other approved peers.
 - The receiving browser displays the incoming camera video and plays audio when permitted by its browser.
 - Camera and microphone access requires explicit browser permission and a secure HTTPS context.
 - The host can stop sharing from the dashboard; browser permission indicators remain available.
@@ -188,3 +188,38 @@ Each route is a separate HTML page and browser URL, not just an anchor scroll on
 ## Separate workspace pages and transitions
 
 BHADEX CONNECT now presents each major tool as its own focused workspace screen: Overview, Connect Devices, File Transfer, Screen Mirroring, Messages, Live Camera, Remote Workspace, Offline Connection, Activity History, Innovations, Future Lab, Next Dimension and How It Works. The left navigation switches views with a short transition, updates the URL hash, supports browser Back/Forward, and closes the mobile sidebar after selection. The views remain inside one browser app so an active peer connection is not intentionally discarded just because the user changes screens.
+
+## BHADEX NEXUS — multi-device and reliability upgrade
+
+### Multi-device mesh
+- A pairing room accepts up to eight additional guest devices.
+- Each device request is individually approved or rejected by the host.
+- Approved devices establish peer-to-peer WebRTC links in a full mesh for text and camera streams.
+- The camera wall displays each approved device that explicitly starts camera sharing.
+- Camera/microphone access remains user-initiated and can be stopped by the device owner.
+- Full-mesh bandwidth grows with the number of devices; use a small group for reliable video.
+
+### Resumable file transfers
+- Transfers can resume from the receiver's last acknowledged byte position after a temporary peer-channel interruption.
+- Both browser tabs must remain open, and the sender must keep the original selected File available.
+- Partial data is held in the receiving tab's memory; reloading either tab loses the partial transfer state.
+- The 20 MB per-file limit remains. This is session-resume, not durable background or cross-restart resume.
+
+### TURN relay configuration
+- The app exposes `/api/rtc-config` and uses the bundled STUN servers by default.
+- For restrictive mobile/carrier networks, configure a TURN service in the Render service's Environment:
+  - `TURN_URL` — TURN URI, or comma-separated TURN URIs.
+  - Prefer `TURN_SHARED_SECRET` with optional `TURN_USERNAME_PREFIX`; the server generates one-hour TURN credentials for the browser.
+  - Static `TURN_USERNAME` and `TURN_CREDENTIAL` are supported only as a fallback.
+- Prefer time-limited/shared-secret credentials. Static TURN credentials are delivered to browsers by design and must be provider-restricted and rotated. TURN relays may incur bandwidth charges. Never commit credentials to the repository.
+
+### Translation configuration
+- The in-site Text Translator uses the MyMemory public translation service by default. Text entered is sent to that third party; avoid submitting passwords or confidential information.
+- Language availability and translation quality depend on the provider; Akan/Twi may not be supported for every language pair.
+- An optional server endpoint `/api/translate` is also available for a LibreTranslate-compatible provider. Configure `TRANSLATION_API_URL` (base URL, without `/translate`) and optionally `TRANSLATION_API_KEY` in Render to use that endpoint from a custom client.
+
+### Hosting and operational notes
+- Pairing rooms remain in server memory. This implementation expects one running Node server instance; horizontal replicas require shared room state and pub/sub.
+- HTTPS and a host that supports persistent WebSockets are required.
+- TURN is optional but recommended for broad network compatibility.
+- Carrier-call interception, unrestricted operating-system control, and background camera access are not web-platform capabilities and are not included.

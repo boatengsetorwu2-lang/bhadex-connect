@@ -1,8 +1,8 @@
 {
   "name": "bhadex-connect",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "BHADEX NEXUS — rebuilt browser-first phone and PC connection workspace",
+  "description": "BHADEX NEXUS — multi-device mesh, camera wall and resumable transfer workspace",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

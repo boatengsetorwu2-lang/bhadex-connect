@@ -21,6 +21,52 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public"), { etag: true, maxAge: "1h", setHeaders(res, filePath) { if (filePath.endsWith(".html") || filePath.endsWith("service-worker.js")) res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); } }));
 
+app.get("/api/rtc-config", (_req, res) => {
+  const iceServers = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" }
+  ];
+  if (process.env.TURN_URL && process.env.TURN_SHARED_SECRET) {
+    const expiry = Math.floor(Date.now() / 1000) + 3600;
+    const username = expiry + ":" + (process.env.TURN_USERNAME_PREFIX || "bhadex");
+    const credential = crypto.createHmac("sha1", process.env.TURN_SHARED_SECRET).update(username).digest("base64");
+    iceServers.push({ urls: process.env.TURN_URL.split(",").map(value => value.trim()), username, credential });
+  } else if (process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL) {
+    iceServers.push({ urls: process.env.TURN_URL.split(",").map(value => value.trim()), username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL });
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ iceServers, turnConfigured: iceServers.length > 2 });
+});
+
+const translateWindows = new Map();
+app.post("/api/translate", async (req, res) => {
+  const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const source = typeof req.body?.source === "string" ? req.body.source.slice(0, 12) : "auto";
+  const target = typeof req.body?.target === "string" ? req.body.target.slice(0, 12) : "en";
+  if (!text || text.length > 3000) return res.status(400).json({ error: "Enter text up to 3,000 characters." });
+  if (!/^[a-z-]+$/i.test(source) || !/^[a-z-]+$/i.test(target)) return res.status(400).json({ error: "Invalid language selection." });
+  const now = Date.now(), ip = req.ip || "unknown";
+  let window = translateWindows.get(ip);
+  if (!window || now - window.startedAt > 60000) window = { startedAt: now, count: 0 };
+  window.count += 1; translateWindows.set(ip, window);
+  if (window.count > 10) return res.status(429).json({ error: "Translation limit reached. Wait one minute and try again." });
+  const endpoint = process.env.TRANSLATION_API_URL;
+  if (!endpoint) return res.status(503).json({ error: "Translation service is not configured. Set TRANSLATION_API_URL in the hosting environment." });
+  try {
+    const url = endpoint.replace(/\/$/, "") + "/translate";
+    const payload = { q: text, source, target, format: "text" };
+    if (process.env.TRANSLATION_API_KEY) payload.api_key = process.env.TRANSLATION_API_KEY;
+    const upstream = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) });
+    if (!upstream.ok) return res.status(502).json({ error: "Translation provider returned an error (" + upstream.status + ")." });
+    const result = await upstream.json();
+    if (typeof result.translatedText !== "string") return res.status(502).json({ error: "Translation provider returned an unsupported response." });
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ translatedText: result.translatedText.slice(0, 12000), detectedLanguage: result.detectedLanguage || null });
+  } catch (error) {
+    return res.status(502).json({ error: "Translation provider could not be reached. Check its URL and availability." });
+  }
+});
+
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     ok: true,
@@ -29,6 +75,9 @@ app.get("/api/health", (_req, res) => {
     pairing: "available",
     messaging: "available",
     websocket: "available",
+    maxGuestDevices: 8,
+    turnConfigured: !!(process.env.TURN_URL && (process.env.TURN_SHARED_SECRET || (process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL))),
+    translationConfigured: !!process.env.TRANSLATION_API_URL,
     uptimeSeconds: Math.floor(process.uptime())
   });
 });
@@ -64,7 +113,7 @@ wss.on("connection", (ws) => {
       if (ws.roomCode) return send(ws, { type: "error", message: "This browser is already in a pairing session." });
       if (rooms.size >= 500) return send(ws, { type: "error", message: "The pairing service is busy. Please try again shortly." });
       const code = newCode();
-      const room = { host: ws, guest: null, approved: false, timer: setTimeout(() => {
+      const room = { host: ws, guest: null, guests: new Map(), approved: false, timer: setTimeout(() => {
         send(room.host, { type: "expired", message: "This pairing code expired. Create a new one." });
         if (room.guest) send(room.guest, { type: "expired", message: "This pairing code expired." });
         removeRoom(code);
@@ -78,13 +127,17 @@ wss.on("connection", (ws) => {
     if (msg.type === "join") {
       const code = String(msg.code || "").replace(/\D/g, "").slice(0, 6);
       const room = rooms.get(code);
-      if (!room || room.guest || room.host.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "That code is invalid, expired, or already in use." });
+      if (!room || room.guests.size >= 8 || room.host.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "That code is invalid, expired, or already in use." });
       if (room.host === ws) return send(ws, { type: "error", message: "You cannot join your own code." });
-      room.guest = ws;
+      const peerId = crypto.randomBytes(8).toString("hex");
+      const peer = { ws, approved: false, peerId, joinedAt: Date.now() };
+      room.guests.set(peerId, peer);
+      if (!room.guest) room.guest = ws;
       ws.roomCode = code;
       ws.role = "guest";
-      send(ws, { type: "waiting-approval", message: "Request sent. Approve it on the device that created the code." });
-      send(room.host, { type: "join-request", message: "A device wants to connect. Approve only if you recognize it." });
+      ws.peerId = peerId;
+      send(ws, { type: "waiting-approval", peerId, message: "Request sent. Approve this device on the device that created the code." });
+      send(room.host, { type: "join-request", peerId, message: "A device wants to connect. Approve only if you recognize it." });
       return;
     }
 
@@ -93,23 +146,48 @@ wss.on("connection", (ws) => {
     if (!room) return send(ws, { type: "error", message: "Pairing session is no longer available." });
 
     if (msg.type === "approve" && ws.role === "host") {
-      if (!room.guest || room.guest.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "No device is waiting." });
+      const peerId = String(msg.peerId || "");
+      const pending = peerId ? room.guests.get(peerId) : Array.from(room.guests.values()).find(item => !item.approved);
+      if (!pending || pending.approved || pending.ws.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "That device is no longer waiting for approval." });
+      pending.approved = true;
       room.approved = true;
       clearTimeout(room.timer);
-      send(room.host, { type: "paired", role: "host", message: "Device paired. You can now start a supported sharing session." });
-      send(room.guest, { type: "paired", role: "guest", message: "The other device approved your request." });
+      send(room.host, { type: "paired", role: "host", peerId: pending.peerId, message: "Device approved. Establishing its direct connection." });
+      send(pending.ws, { type: "paired", role: "guest", peerId: pending.peerId, message: "The other device approved your request." });
+      const existing = Array.from(room.guests.values()).filter(item => item.approved && item.peerId !== pending.peerId).map(item => ({ peerId: item.peerId, role: "guest" }));
+      send(pending.ws, { type: "mesh-peer-list", peers: [{ peerId: "host", role: "host" }, ...existing] });
+      send(room.host, { type: "mesh-peer-joined", peerId: pending.peerId, role: "guest" });
+      for (const item of room.guests.values()) if (item.approved && item.peerId !== pending.peerId) send(item.ws, { type: "mesh-peer-joined", peerId: pending.peerId, role: "guest" });
       return;
     }
 
     if (msg.type === "reject" && ws.role === "host") {
-      if (room.guest) send(room.guest, { type: "rejected", message: "The pairing request was declined." });
-      send(room.host, { type: "rejected", message: "You declined the pairing request." });
-      if (room.guest) { room.guest.roomCode = null; room.guest.role = null; }
-      room.guest = null;
+      const peerId = String(msg.peerId || "");
+      const pending = peerId ? room.guests.get(peerId) : Array.from(room.guests.values()).find(item => !item.approved);
+      if (!pending) return send(ws, { type: "error", message: "No matching device is waiting." });
+      send(pending.ws, { type: "rejected", peerId: pending.peerId, message: "The pairing request was declined." });
+      pending.ws.roomCode = null; pending.ws.role = null; pending.ws.peerId = null;
+      room.guests.delete(pending.peerId);
+      if (room.guest === pending.ws) room.guest = room.guests.values().next().value?.ws || null;
+      send(room.host, { type: "request-removed", peerId: pending.peerId });
       return;
     }
 
-    if (msg.type === "chat" && room.approved) {
+    if (msg.type === "mesh-signal") {
+      if (ws.role !== "host" && ws.role !== "guest") return;
+      const targetId = String(msg.to || "");
+      const target = targetId === "host" ? { ws: room.host, approved: true, peerId: "host" } : room.guests.get(targetId);
+      const source = ws.role === "host" ? { approved: true, peerId: "host" } : room.guests.get(ws.peerId);
+      if (!target || !target.approved || !source?.approved || target.ws === ws) return;
+      if (!msg.data || typeof msg.data !== "object" || Array.isArray(msg.data)) return;
+      const hasDescription = msg.data.description && ["offer", "answer"].includes(msg.data.description.type) && typeof msg.data.description.sdp === "string" && msg.data.description.sdp.length <= 100000;
+      const hasCandidate = msg.data.candidate && typeof msg.data.candidate.candidate === "string" && msg.data.candidate.candidate.length <= 4096;
+      if (!hasDescription && !hasCandidate) return;
+      send(target.ws, { type: "mesh-signal", from: ws.role === "host" ? "host" : ws.peerId, data: msg.data });
+      return;
+    }
+
+    if (msg.type === "chat" && (ws.role === "host" ? room.approved : room.guests.get(ws.peerId)?.approved)) {
       const peer = ws.role === "host" ? room.guest : room.host;
       const text = typeof msg.text === "string" ? msg.text.trim().slice(0, 1000) : "";
       if (!text) return send(ws, { type: "error", message: "Type a message before sending." });
@@ -123,7 +201,7 @@ wss.on("connection", (ws) => {
       return;
     }
 
-    if (msg.type === "signal" && room.approved) {
+    if (msg.type === "signal" && (ws.role === "host" ? room.approved : room.guests.get(ws.peerId)?.approved)) {
       const peer = ws.role === "host" ? room.guest : room.host;
       if (!peer || peer.readyState !== WebSocket.OPEN) return;
       if (!msg.data || typeof msg.data !== "object" || Array.isArray(msg.data)) {
@@ -155,13 +233,22 @@ wss.on("connection", (ws) => {
     const code = ws.roomCode;
     const room = code && rooms.get(code);
     if (!room) return;
-    const peer = ws.role === "host" ? room.guest : room.host;
-    if (peer) {
-      send(peer, { type: "peer-left", message: "The other device disconnected." });
-      peer.roomCode = null;
-      peer.role = null;
+    if (ws.role === "host") {
+      for (const item of room.guests.values()) {
+        send(item.ws, { type: "peer-left", message: "The host device disconnected." });
+        item.ws.roomCode = null; item.ws.role = null; item.ws.peerId = null;
+      }
+      removeRoom(code);
+      return;
     }
-    removeRoom(code);
+    const peerId = ws.peerId;
+    if (peerId) {
+      room.guests.delete(peerId);
+      if (room.guest === ws) room.guest = room.guests.values().next().value?.ws || null;
+      send(room.host, { type: "peer-left", peerId, message: "A connected device disconnected." });
+      for (const item of room.guests.values()) if (item.approved) send(item.ws, { type: "peer-left", peerId, message: "A connected device disconnected." });
+    }
+    if (!room.guests.size) room.approved = false;
   });
 });
 
