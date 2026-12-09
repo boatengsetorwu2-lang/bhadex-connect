@@ -2,6 +2,7 @@ const $ = (selector) => document.querySelector(selector);
 const modal = $("#modal");
 let socket = null;
 let pairingRole = null;
+let pendingPairRequestId = null;
 let currentCode = "";
 let peerConnection = null;
 let dataChannel = null;
@@ -76,16 +77,22 @@ function sendPairMessage(payload) {
   if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
 }
 function handlePairMessage(data) {
+  window.dispatchEvent(new CustomEvent("bhadex:pair-message", { detail: data }));
   if (data.type === "created") {
     currentCode = data.code;
     $("#pairCode").textContent = data.code;
     setPairActions("created");
     setPairStatus("On your other device, open this website and enter the code. It expires in 5 minutes.", "success");
   } else if (data.type === "join-request") {
+    pendingPairRequestId = data.peerId || null;
     setPairActions("request");
     setPairStatus("A device entered your code. Approve only if it is your device.", "warning");
   } else if (data.type === "waiting-approval") {
     setPairStatus(data.message, "warning");
+  } else if (data.type === "paired" && data.peerId) {
+    isPaired = true;
+    pairingRole = data.role;
+    setPairStatus(data.message + " Multi-device link is being prepared…", "success");
   } else if (data.type === "paired") {
     isPaired = true;
     setChatEnabled(true);
@@ -106,6 +113,8 @@ function handlePairMessage(data) {
     }
   } else if (data.type === "signal") {
     handleRtcSignal(data.data).catch(error => setTransferStatus(error.message, "error"));
+  } else if (data.type === "peer-left" && data.peerId) {
+    setPairStatus(data.message, "warning");
   } else if (data.type === "rejected" || data.type === "expired" || data.type === "peer-left" || data.type === "error") {
     setPairStatus(data.message, "error");
     if (data.type === "peer-left") { isPaired = false; setChatEnabled(false); setChatStatus("Other device disconnected.", "error"); resetPeerConnection(); }
@@ -857,8 +866,8 @@ $("#joinPairForm").addEventListener("submit", async (event) => {
     if (ws.readyState === WebSocket.OPEN) sendPairMessage({ type: "join", code });
   } catch (error) { setPairStatus(error.message, "error"); }
 });
-$("#approveBtn").addEventListener("click", () => sendPairMessage({ type: "approve" }));
-$("#rejectBtn").addEventListener("click", () => sendPairMessage({ type: "reject" }));
+$("#approveBtn").addEventListener("click", () => { sendPairMessage({ type: "approve", peerId: pendingPairRequestId }); pendingPairRequestId = null; setPairActions("created"); setPairStatus("Approval sent. You can approve another device when its request appears.", "success"); });
+$("#rejectBtn").addEventListener("click", () => { sendPairMessage({ type: "reject", peerId: pendingPairRequestId }); pendingPairRequestId = null; setPairActions("created"); setPairStatus("Request declined.", "warning"); });
 $("#copyCodeBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(currentCode);
@@ -1561,3 +1570,5 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
 })();
 
 })();
+window.bhadexNexusSendPairMessage = sendPairMessage;
+window.bhadexNexusGetPairingRole = () => pairingRole;
