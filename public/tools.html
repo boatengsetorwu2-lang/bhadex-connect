@@ -7,7 +7,7 @@
   <meta name="description" content="Connect your phone and computer with BHADEX CONNECT.">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
-  <title>BHADEX CONNECT — One platform. Two devices.</title>
+  <title>Device tools | BHADEX NEXUS</title>
 </head>
 <body data-page="tools">
   <div class="app-shell">
@@ -17,7 +17,7 @@
       <nav>
         <a class="nav-link" href="/index.html"><span>⌂</span> Overview</a>
         <a class="nav-link" href="/connect.html"><span>⌁</span> Connect devices</a>
-        <a class="nav-link active" href="/tools.html"><span>▤</span> Device tools</a>
+        <a class="nav-link active" href="/tools.html" aria-current="page"><span>▤</span> Device tools</a>
         <a class="nav-link" href="/offline.html"><span>◉</span> Offline connection</a>
         <a class="nav-link" href="/history.html"><span>◷</span> Activity history</a>
         <a class="nav-link" href="/innovations.html"><span>✦</span> Innovations</a>
@@ -32,16 +32,16 @@
     </aside>
     <main class="main" id="overview">
       <header class="topbar">
-        <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
-        <div class="crumb">Workspace <span>/</span> Device tools</div>
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="crumb">Workspace <span>/</span> Overview</div>
         <div class="top-actions"><span class="network-pill"><i></i><span id="networkStatus">Checking connection</span></span><button class="icon-btn" id="helpBtn" aria-label="Help">?</button></div>
       </header>
       <div class="page-heading" id="pageHeading" aria-live="polite">
-        <div><div class="eyebrow">BHADEX CONNECT WORKSPACE</div><h2 id="pageTitle">Device tools</h2><p id="pageDescription">Transfer files, mirror screens, use Live Cam and collaborate.</p></div>
+        <div><div class="eyebrow">BHADEX CONNECT WORKSPACE</div><h2 id="pageTitle">Device tools</h2><p id="pageDescription">Transfer files, mirror screens and collaborate.</p></div>
         <span class="page-counter" id="pageCounter">03 / 09</span>
       </div>
       <section class="welcome">
-        <div><div class="eyebrow">YOUR DEVICES, WORKING TOGETHER</div><h1>One platform.<br><em>Two devices.</em></h1><p>Connect your phone and computer to share, communicate and work across screens.</p><div class="welcome-actions"><a class="primary-btn" href="/connect.html">＋ Connect a device</a><a class="secondary-btn" href="/help.html">How it works</a></div></div>
+        <div><div class="eyebrow">YOUR DEVICES, WORKING TOGETHER</div><h1>One platform.<br><em>Two devices.</em></h1><p>Connect your phone and computer to share, communicate and work across screens.</p><div class="welcome-actions"><a class="primary-btn" href="#connect">＋ Connect a device</a><a class="secondary-btn" href="#help">How it works</a></div></div>
         <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="device phone"><div class="phone-speaker"></div><div class="phone-screen"><span>✦</span><b>PHONE</b><small>Ready to pair</small></div></div><div class="device laptop"><div class="laptop-screen"><div class="screen-glow">B</div><b>PC</b><small>Ready to pair</small></div><div class="laptop-base"></div></div><div class="connection-line"></div></div>
       </section>
       <section class="section" id="connect">
@@ -115,8 +115,7 @@
             <span id="remotePermissionStatus" class="transfer-status">Only the host can grant permission.</span>
           </div>
           <label class="remote-label" for="sharedWorkspace">Shared workspace note</label>
-          <textarea id="sharedWorkspace" rows="5" maxlength="3000" placeholder="Write a note to share with the paired device."></textarea>
-           <p id="sharedNoteSyncStatus" class="transfer-status">Notes save on this device and sync with the paired device when the direct connection is open.</p>
+          <textarea id="sharedWorkspace" rows="5" maxlength="3000" placeholder="This is a shared note area. The paired device can add text here only when you allow control."></textarea>
           <div class="remote-workspace" id="remoteWorkspace" tabindex="0" role="group" aria-label="Shared pointer workspace">
             <span class="remote-workspace-hint">Shared pointer area — tap or click here from the other device</span>
             <span class="remote-pointer" id="remotePointer" hidden></span>
@@ -137,7 +136,7 @@
             <button class="primary-btn" id="sendChatBtn" type="submit" disabled>Send</button>
           </form>
           <div class="chat-footer"><span id="chatStatus" class="transfer-status" role="status" aria-live="polite">Pair and approve both devices to start messaging.</span><button class="secondary-btn" id="clearChatBtn" type="button">Clear chat</button></div>
-          <p class="transfer-note">Messages are relayed through the connection server. A copy of the last 100 messages is saved only in this browser. Clear chat removes this browser’s saved copy. Do not send passwords or sensitive information.</p>
+          <p class="transfer-note">Messages are relayed through the connection server and are not saved as chat history. Clear chat removes messages from this browser only. Do not send passwords or sensitive information.</p>
         </div>
       </section>
 
@@ -244,7 +243,7 @@
           <div class="transfer-panel-heading"><div><div class="eyebrow">QUICK TOOLS</div><h3>Session toolkit</h3><p>Small tools that work locally in this browser.</p></div><span class="transfer-lock">LOCAL TOOLS</span></div>
           <div class="tool-grid">
             <div class="tool-card"><h3>Device group & label</h3><label class="remote-label" for="deviceGroup">Group</label><select id="deviceGroup"><option>Personal</option><option>Home</option><option>Work</option><option>School</option></select><label class="remote-label" for="deviceLabel">Device label</label><input id="deviceLabel" type="text" maxlength="40" placeholder="e.g. My laptop"><button class="secondary-btn" id="saveDeviceProfile" type="button">Save on this browser</button><p id="deviceProfileStatus" class="transfer-status">No local device profile saved.</p></div>
-            <div class="tool-card"><h3>Shared task checklist</h3><form id="taskForm" class="task-compose"><input id="taskInput" type="text" maxlength="120" placeholder="Add a task…" required><button class="primary-btn" type="submit">Add</button></form><ul id="taskList" class="task-list"></ul><button class="secondary-btn" id="clearTasks" type="button">Clear checklist</button><p id="taskSyncStatus" class="transfer-status">Tasks save locally and sync with the paired device when the direct connection is open.</p></div>
+            <div class="tool-card"><h3>Shared task checklist</h3><form id="taskForm" class="task-compose"><input id="taskInput" type="text" maxlength="120" placeholder="Add a task…" required><button class="primary-btn" type="submit">Add</button></form><ul id="taskList" class="task-list"></ul><button class="secondary-btn" id="clearTasks" type="button">Clear checklist</button><p class="transfer-note">Tasks are stored only on this browser; they are not synced to the other device yet.</p></div>
             <div class="tool-card"><h3>Phone document capture</h3><label class="remote-label" for="scannerInput">Take or choose a document photo</label><input id="scannerInput" type="file" accept="image/*" capture="environment"><img id="scannerPreview" class="tool-preview" alt="Selected document preview" hidden><p id="scannerStatus" class="transfer-status">Camera capture depends on your browser and device.</p></div>
             <div class="tool-card"><h3>Image converter</h3><label class="remote-label" for="convertInput">Choose an image</label><input id="convertInput" type="file" accept="image/*"><select id="convertFormat" aria-label="Output image format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option></select><button class="primary-btn" id="convertImage" type="button">Convert image</button><a id="convertedDownload" class="feature-state available" hidden>Download converted image</a><p id="convertStatus" class="transfer-status">Conversion happens in this browser. Other file types are not supported.</p></div>
             <div class="tool-card"><h3>Network & recovery status</h3><p id="routeStatus" class="transfer-status">Checking browser network status…</p><button class="secondary-btn" id="refreshRoute" type="button">Refresh status</button><p class="transfer-note">Network hints cannot guarantee a direct peer connection.</p></div>
