@@ -21,6 +21,18 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public"), { etag: true, maxAge: "1h", setHeaders(res, filePath) { if (filePath.endsWith(".html") || filePath.endsWith("service-worker.js")) res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); } }));
 
+app.get("/api/rtc-config", (_req, res) => {
+  const iceServers = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" }
+  ];
+  if (process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL) {
+    iceServers.push({ urls: process.env.TURN_URL.split(",").map(value => value.trim()), username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL });
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ iceServers, turnConfigured: iceServers.length > 2 });
+});
+
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     ok: true,
@@ -105,6 +117,10 @@ wss.on("connection", (ws) => {
       clearTimeout(room.timer);
       send(room.host, { type: "paired", role: "host", peerId: pending.peerId, message: "Device approved. Establishing its direct connection." });
       send(pending.ws, { type: "paired", role: "guest", peerId: pending.peerId, message: "The other device approved your request." });
+      const existing = Array.from(room.guests.values()).filter(item => item.approved && item.peerId !== pending.peerId).map(item => ({ peerId: item.peerId, role: "guest" }));
+      send(pending.ws, { type: "mesh-peer-list", peers: [{ peerId: "host", role: "host" }, ...existing] });
+      send(room.host, { type: "mesh-peer-joined", peerId: pending.peerId, role: "guest" });
+      for (const item of room.guests.values()) if (item.approved && item.peerId !== pending.peerId) send(item.ws, { type: "mesh-peer-joined", peerId: pending.peerId, role: "guest" });
       return;
     }
 
@@ -123,10 +139,9 @@ wss.on("connection", (ws) => {
     if (msg.type === "mesh-signal") {
       if (ws.role !== "host" && ws.role !== "guest") return;
       const targetId = String(msg.to || "");
-      const target = ws.role === "host" ? room.guests.get(targetId) : { ws: room.host, approved: true, peerId: "host" };
-      const source = ws.role === "host" ? room.guests.get(targetId) : room.guests.get(ws.peerId);
-      if (!target || !target.approved || !source?.approved && ws.role === "host") return;
-      if (ws.role === "guest" && !source?.approved) return;
+      const target = targetId === "host" ? { ws: room.host, approved: true, peerId: "host" } : room.guests.get(targetId);
+      const source = ws.role === "host" ? { approved: true, peerId: "host" } : room.guests.get(ws.peerId);
+      if (!target || !target.approved || !source?.approved || target.ws === ws) return;
       if (!msg.data || typeof msg.data !== "object" || Array.isArray(msg.data)) return;
       const hasDescription = msg.data.description && ["offer", "answer"].includes(msg.data.description.type) && typeof msg.data.description.sdp === "string" && msg.data.description.sdp.length <= 100000;
       const hasCandidate = msg.data.candidate && typeof msg.data.candidate.candidate === "string" && msg.data.candidate.candidate.length <= 4096;
