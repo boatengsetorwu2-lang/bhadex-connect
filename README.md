@@ -44,7 +44,7 @@ Use a Node.js hosting service that supports persistent WebSocket connections. In
 - STUN-only connectivity is not guaranteed on every mobile carrier, Wi-Fi, firewall, or NAT. Optional TURN relay settings are documented below; TURN has hosting/bandwidth costs.
 - The current file transfer limit is 20 MB. Both browser tabs should remain open until transfer completes.
 - Pairing rooms are held in server memory and are designed for a single running server instance; multiple replicas would need shared room storage/pub-sub.
-- Same-Wi-Fi and phone-hotspot offline pairing are not implemented yet.
+- Manual same-Wi-Fi and phone-hotspot pairing is available through the offline offer/answer workflow; both devices still need to share a local network.
 - Screen mirroring is view-only and, in this version, can be initiated only by the device that created the pairing code. It does not provide remote control.
 - Screen capture requires an explicit browser permission and support varies by device/browser; mobile browsers may not offer the same options as desktop browsers.
 - Screen capture requires explicit user action and browser permission; mobile support varies.
