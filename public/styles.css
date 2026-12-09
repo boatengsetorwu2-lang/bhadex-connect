@@ -209,3 +209,4 @@ body[data-page] .main > #features,body[data-page] .main > #offlinePanel,body[dat
 .page-transition{animation:bhadexViewTransition .28s ease both}
 @keyframes bhadexViewTransition{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.page-transition{animation:none}}
+\n.capability-report-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.capability-report-actions .secondary-btn{font-size:11px;padding:9px 12px}\n

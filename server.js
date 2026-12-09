@@ -6,17 +6,31 @@ const WebSocket = require("ws");
 
 const app = express();
 const server = http.createServer(app);
-const wss = new WebSocket.Server({ server, path: "/signal" });
+const wss = new WebSocket.Server({ server, path: "/signal", maxPayload: 1024 * 1024 });
 const PORT = process.env.PORT || 3000;
 const rooms = new Map();
 const CODE_TTL_MS = 5 * 60 * 1000;
 
 app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(self), microphone=(self), display-capture=(self)");
+  next();
+});
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public"), { etag: true, maxAge: "1h" }));
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, name: "BHADEX CONNECT", stage: "messaging", pairing: "available", messaging: "available", message: "Secure, short-lived pairing signaling is ready." });
+  res.status(200).json({
+    ok: true,
+    name: "BHADEX NEXUS",
+    product: "BHADEX CONNECT",
+    pairing: "available",
+    messaging: "available",
+    websocket: "available",
+    uptimeSeconds: Math.floor(process.uptime())
+  });
 });
 
 function send(ws, payload) {
@@ -42,8 +56,13 @@ wss.on("connection", (ws) => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return send(ws, { type: "error", message: "Invalid message." }); }
 
+    if (!msg || typeof msg !== "object" || Array.isArray(msg) || typeof msg.type !== "string") {
+      return send(ws, { type: "error", message: "Invalid message format." });
+    }
+
     if (msg.type === "create") {
       if (ws.roomCode) return send(ws, { type: "error", message: "This browser is already in a pairing session." });
+      if (rooms.size >= 500) return send(ws, { type: "error", message: "The pairing service is busy. Please try again shortly." });
       const code = newCode();
       const room = { host: ws, guest: null, approved: false, timer: setTimeout(() => {
         send(room.host, { type: "expired", message: "This pairing code expired. Create a new one." });
@@ -106,7 +125,29 @@ wss.on("connection", (ws) => {
 
     if (msg.type === "signal" && room.approved) {
       const peer = ws.role === "host" ? room.guest : room.host;
-      if (peer) send(peer, { type: "signal", data: msg.data });
+      if (!peer || peer.readyState !== WebSocket.OPEN) return;
+      if (!msg.data || typeof msg.data !== "object" || Array.isArray(msg.data)) {
+        return send(ws, { type: "error", message: "Invalid connection signal." });
+      }
+      const now = Date.now();
+      if (!ws.signalWindow || now - ws.signalWindow.startedAt >= 10000) {
+        ws.signalWindow = { startedAt: now, count: 0 };
+      }
+      ws.signalWindow.count += 1;
+      if (ws.signalWindow.count > 120) {
+        return send(ws, { type: "error", message: "Connection setup is sending too many updates. Please retry pairing." });
+      }
+      const hasDescription = msg.data.description && typeof msg.data.description === "object"
+        && ["offer", "answer"].includes(msg.data.description.type)
+        && typeof msg.data.description.sdp === "string"
+        && msg.data.description.sdp.length <= 100000;
+      const hasCandidate = msg.data.candidate && typeof msg.data.candidate === "object"
+        && typeof msg.data.candidate.candidate === "string"
+        && msg.data.candidate.candidate.length <= 4096;
+      if (!hasDescription && !hasCandidate) {
+        return send(ws, { type: "error", message: "Unsupported connection signal." });
+      }
+      send(peer, { type: "signal", data: msg.data });
     }
   });
 
@@ -131,7 +172,21 @@ const heartbeat = setInterval(() => {
     ws.ping();
   }
 }, 30000);
+heartbeat.unref();
 wss.on("close", () => clearInterval(heartbeat));
+
+function shutdown(signal) {
+  console.log(`${signal} received; closing BHADEX NEXUS connections.`);
+  clearInterval(heartbeat);
+  for (const ws of wss.clients) {
+    send(ws, { type: "server-shutdown", message: "The server is restarting. Please reconnect." });
+    ws.close(1012, "Service restart");
+  }
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 10000).unref();
+}
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
 
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 server.listen(PORT, "0.0.0.0", () => console.log(`BHADEX CONNECT running on port ${PORT}`));

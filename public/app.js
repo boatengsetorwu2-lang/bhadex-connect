@@ -23,6 +23,10 @@ let remoteMediaStream = new MediaStream();
 let isPaired = false;
 let chatPending = new Map();
 let remoteControlAllowed = false;
+let applyIncomingTaskSnapshot = null;
+let sendCurrentTaskSnapshot = null;
+let applyIncomingSharedNote = null;
+let sendCurrentSharedNote = null;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const CHUNK_SIZE = 16 * 1024;
 
@@ -127,7 +131,7 @@ function setChatEnabled(enabled) {
 function formatChatTime(timestamp) {
   return new Date(timestamp || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
-function appendChatMessage(message, mine, sentAt, sender) {
+function appendChatMessage(message, mine, sentAt, sender, save = true) {
   const list = $("#chatMessages");
   const bubble = document.createElement("article");
   bubble.className = "chat-bubble " + (mine ? "mine" : "theirs");
@@ -141,6 +145,14 @@ function appendChatMessage(message, mine, sentAt, sender) {
   bubble.append(who, body, meta);
   list.appendChild(bubble);
   list.scrollTop = list.scrollHeight;
+  if (save) {
+    try {
+      const history = JSON.parse(localStorage.getItem("bhadex-connect-chat-history") || "[]");
+      const safeHistory = Array.isArray(history) ? history : [];
+      safeHistory.push({ text: String(message || "").slice(0, 1000), mine: !!mine, sentAt: Number(sentAt) || Date.now(), sender: String(sender || "").slice(0, 20) });
+      localStorage.setItem("bhadex-connect-chat-history", JSON.stringify(safeHistory.slice(-100)));
+    } catch {}
+  }
   return bubble;
 }
 function sendChatMessage(event) {
@@ -160,9 +172,16 @@ function sendChatMessage(event) {
   input.value = "";
   setChatStatus("Sending message…");
 }
+try {
+  const savedChat = JSON.parse(localStorage.getItem("bhadex-connect-chat-history") || "[]");
+  if (Array.isArray(savedChat)) savedChat.slice(-100).forEach(item => {
+    if (item && typeof item.text === "string") appendChatMessage(item.text.slice(0, 1000), !!item.mine, Number(item.sentAt) || Date.now(), item.sender, false);
+  });
+} catch {}
 $("#chatForm").addEventListener("submit", sendChatMessage);
 $("#clearChatBtn").addEventListener("click", () => {
   $("#chatMessages").replaceChildren();
+  try { localStorage.removeItem("bhadex-connect-chat-history"); } catch {}
   chatPending.clear();
   setChatStatus("Messages cleared from this browser.");
 });
@@ -302,6 +321,7 @@ function handleRemoteControlPacket(packet) {
     const addition = String(packet.text || "").slice(0, 300);
     if (!addition) return;
     field.value = (field.value + (field.value ? "\n" : "") + addition).slice(0, 3000);
+    if (typeof sendCurrentSharedNote === "function") sendCurrentSharedNote();
     setRemoteControlStatus("The paired device added text to the shared note.", "success");
   }
   if (packet.type === "remote-pointer" && pairingRole === "host" && remoteControlAllowed) {
@@ -342,12 +362,22 @@ function configureDataChannel(channel) {
     setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
     $("#sendFileBtn").disabled = false;
     updateRemoteControlUI();
+    // The host owns the initial checklist snapshot; avoid two peers overwriting
+    // each other with simultaneous startup snapshots.
+    if (pairingRole === "host" && typeof sendCurrentTaskSnapshot === "function") sendCurrentTaskSnapshot();
+    if (pairingRole === "host" && typeof sendCurrentSharedNote === "function") sendCurrentSharedNote();
   };
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
+    const hadIncompleteFile = !!incomingFile;
+    if (hadIncompleteFile) {
+      incomingFile = null;
+      setTransferStatus("Connection closed before the file finished. Partial data was discarded.", "error");
+    }
+    if (outgoingTransferActive) outgoingTransferCancelled = true;
     remoteControlAllowed = false;
     updateRemoteControlUI();
-    setTransferStatus("File connection closed.");
+    if (!hadIncompleteFile) setTransferStatus("File connection closed.");
   };
   channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
   channel.onmessage = event => {
@@ -356,6 +386,14 @@ function configureDataChannel(channel) {
       try { packet = JSON.parse(event.data); } catch {}
       if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) {
         handleRemoteControlPacket(packet);
+        return;
+      }
+      if (packet && packet.type === "shared-note") {
+        if (typeof applyIncomingSharedNote === "function") applyIncomingSharedNote(packet.text);
+        return;
+      }
+      if (packet && packet.type === "shared-tasks") {
+        if (typeof applyIncomingTaskSnapshot === "function") applyIncomingTaskSnapshot(packet.tasks);
         return;
       }
     }
@@ -656,34 +694,64 @@ async function handleRtcSignal(data) {
     else pendingCandidates.push(data.candidate);
   }
 }
+let outgoingTransferCancelled = false;
+let outgoingTransferActive = false;
 function handleFilePacket(packet) {
   if (typeof packet === "string") {
     let meta;
     try { meta = JSON.parse(packet); } catch { return; }
+    if (meta.type === "file-cancel") {
+      if (incomingFile) {
+        const name = incomingFile.name;
+        incomingFile = null;
+        setTransferStatus("The sender cancelled " + name + ". No partial file was saved.", "warning");
+      }
+      return;
+    }
     if (meta.type === "file-start") {
-      if (!Number.isFinite(meta.size) || meta.size < 0 || meta.size > MAX_FILE_SIZE) {
+      if (!Number.isSafeInteger(meta.size) || meta.size < 0 || meta.size > MAX_FILE_SIZE) {
         setTransferStatus("This file is larger than the 20 MB limit for this version.", "error");
         incomingFile = null; return;
       }
-      incomingFile = { name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream"), chunks: [], received: 0 };
-      setTransferStatus("Receiving " + incomingFile.name + "…");
+      if (incomingFile) {
+        setTransferStatus("A previous transfer was replaced by a new transfer.", "warning");
+        incomingFile = null;
+      }
+      incomingFile = { name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream").slice(0, 100), chunks: [], received: 0 };
+      setTransferStatus("Receiving " + incomingFile.name + "… 0%");
     } else if (meta.type === "file-end" && incomingFile) {
-      const file = new Blob(incomingFile.chunks, { type: incomingFile.mime });
+      const transfer = incomingFile;
+      incomingFile = null;
+      if (transfer.received !== transfer.size) {
+        setTransferStatus("Transfer incomplete (" + transfer.received + " of " + transfer.size + " bytes). The file was discarded.", "error");
+        return;
+      }
+      const file = new Blob(transfer.chunks, { type: transfer.mime });
+      if (file.size !== transfer.size) {
+        setTransferStatus("File verification failed. The incomplete file was discarded.", "error");
+        return;
+      }
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
-      link.href = url; link.download = incomingFile.name; link.textContent = "Download received file: " + incomingFile.name;
+      link.href = url; link.download = transfer.name; link.textContent = "Download received file: " + transfer.name;
       link.className = "received-file-link";
+      link.addEventListener("click", () => setTimeout(() => URL.revokeObjectURL(url), 60000), { once: true });
       $("#receivedFiles").prepend(link);
-      setTransferStatus("File received. Use the download link below to save it.", "success");
-      recordActivity("Received file: " + incomingFile.name);
-      notifyUser("BHADEX CONNECT", "A file has arrived: " + incomingFile.name);
-      incomingFile = null;
+      setTransferStatus("File received and size-checked. Use the download link below to save it.", "success");
+      recordActivity("Received file: " + transfer.name);
+      notifyUser("BHADEX CONNECT", "A file has arrived: " + transfer.name);
     }
   } else if (incomingFile) {
+    const bytes = packet && (packet.byteLength || packet.size) || 0;
+    if (!bytes || incomingFile.received + bytes > incomingFile.size) {
+      incomingFile = null;
+      setTransferStatus("Unexpected file data received. Transfer discarded.", "error");
+      return;
+    }
     incomingFile.chunks.push(packet);
-    incomingFile.received += packet.byteLength || packet.size || 0;
+    incomingFile.received += bytes;
     const pct = incomingFile.size ? Math.min(100, Math.round(incomingFile.received / incomingFile.size * 100)) : 100;
-    setTransferStatus("Receiving file… " + pct + "%");
+    setTransferStatus("Receiving " + incomingFile.name + "… " + pct + "%");
   }
 }
 async function sendSelectedFile() {
@@ -691,24 +759,56 @@ async function sendSelectedFile() {
   if (!file) return setTransferStatus("Choose a file first.", "error");
   if (file.size > MAX_FILE_SIZE) return setTransferStatus("Choose a file smaller than 20 MB.", "error");
   if (!dataChannel || dataChannel.readyState !== "open") return setTransferStatus("Pair the devices and wait for the direct connection first.", "error");
-  dataChannel.send(JSON.stringify({ type: "file-start", name: file.name, size: file.size, mime: file.type || "application/octet-stream" }));
-  let offset = 0;
-  while (offset < file.size) {
-    if (dataChannel.bufferedAmount > 1024 * 1024) {
-      await new Promise(resolve => setTimeout(resolve, 60));
-    } else {
-      const chunk = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
-      dataChannel.send(chunk);
-      offset += chunk.byteLength;
-      const pct = Math.round(offset / file.size * 100);
-      setTransferStatus("Sending " + file.name + "… " + pct + "%");
+  if (outgoingTransferActive) return;
+  outgoingTransferCancelled = false;
+  outgoingTransferActive = true;
+  const cancelButton = $("#cancelFileBtn");
+  if (cancelButton) cancelButton.hidden = false;
+  try {
+    dataChannel.send(JSON.stringify({ type: "file-start", name: file.name, size: file.size, mime: file.type || "application/octet-stream" }));
+    let offset = 0;
+    while (offset < file.size) {
+      if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
+      if (dataChannel.bufferedAmount > 1024 * 1024) {
+        await new Promise(resolve => setTimeout(resolve, 60));
+      } else {
+        const chunk = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+        if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
+        dataChannel.send(chunk);
+        offset += chunk.byteLength;
+        const pct = file.size ? Math.round(offset / file.size * 100) : 100;
+        setTransferStatus("Sending " + file.name + "… " + pct + "%");
+      }
     }
+    if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
+    dataChannel.send(JSON.stringify({ type: "file-end" }));
+    setTransferStatus("File sent. The receiving device checks the complete byte count before offering the download.", "success");
+    recordActivity("Sent file: " + file.name);
+    $("#fileInput").value = "";
+  } catch (error) {
+    if (dataChannel && dataChannel.readyState === "open") {
+      try { dataChannel.send(JSON.stringify({ type: "file-cancel" })); } catch {}
+    }
+    setTransferStatus(error.message === "cancelled" ? "File transfer cancelled or connection lost." : "File transfer failed: " + error.message, "error");
+  } finally {
+    outgoingTransferActive = false;
+    outgoingTransferCancelled = false;
+    if (cancelButton) cancelButton.hidden = true;
   }
-  dataChannel.send(JSON.stringify({ type: "file-end" }));
-  setTransferStatus("File sent successfully.", "success");
-  recordActivity("Sent file: " + file.name);
-  $("#fileInput").value = "";
 }
+function cancelOutgoingFileTransfer() {
+  if (!outgoingTransferActive) return;
+  outgoingTransferCancelled = true;
+  setTransferStatus("Cancelling file transfer…");
+}
+const cancelFileButton = document.createElement("button");
+cancelFileButton.type = "button";
+cancelFileButton.id = "cancelFileBtn";
+cancelFileButton.className = "secondary-btn";
+cancelFileButton.textContent = "Cancel transfer";
+cancelFileButton.hidden = true;
+cancelFileButton.addEventListener("click", cancelOutgoingFileTransfer);
+$("#sendFileBtn").insertAdjacentElement("afterend", cancelFileButton);
 
 $("#sendFileBtn").addEventListener("click", sendSelectedFile);
 $("#shareScreenBtn").addEventListener("click", () => screenStream ? stopScreenShare() : startScreenShare());
@@ -1112,6 +1212,44 @@ function runBhadexCapabilityCheck() {
     list.append(item);
   });
   summary.append(heading, list);
+  const report = [
+    "BHADEX CONNECT — DEVICE COMPATIBILITY REPORT",
+    "Checked: " + new Date().toLocaleString(),
+    "Browser: " + navigator.userAgent,
+    "Network: " + (navigator.onLine ? "Online" : "Offline"),
+    "Detected: " + supported + " of " + checks.length,
+    "",
+    ...checks.map(([name, available]) => (available ? "[AVAILABLE] " : "[NOT DETECTED] ") + name)
+  ].join("\\n");
+  const actions = document.createElement("div");
+  actions.className = "capability-report-actions";
+  const copyButton = document.createElement("button");
+  copyButton.type = "button";
+  copyButton.className = "secondary-btn";
+  copyButton.textContent = "Copy report";
+  copyButton.addEventListener("click", async () => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard access is unavailable in this browser.");
+      await navigator.clipboard.writeText(report);
+      copyButton.textContent = "Copied";
+    } catch {
+      copyButton.textContent = "Copy unavailable";
+    }
+  });
+  const downloadButton = document.createElement("button");
+  downloadButton.type = "button";
+  downloadButton.className = "secondary-btn";
+  downloadButton.textContent = "Download report";
+  downloadButton.addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([report], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bhadex-device-report.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  actions.append(copyButton, downloadButton);
+  summary.append(actions);
   recordActivity("Checked browser compatibility: " + supported + "/" + checks.length + " capabilities");
 }
 const capabilityButton = $("#runCapabilityCheck");
@@ -1123,6 +1261,37 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
   const byId = id => document.getElementById(id);
   const profileKey = "bhadex-connect-device-profile";
   const tasksKey = "bhadex-connect-tasks";
+  const noteKey = "bhadex-connect-shared-note";
+  const sharedNoteField = byId("sharedWorkspace");
+  const noteStatus = byId("sharedNoteSyncStatus");
+  let sharedNoteText = "";
+  try {
+    sharedNoteText = localStorage.getItem(noteKey) || "";
+    if (sharedNoteField) sharedNoteField.value = sharedNoteText.slice(0, 3000);
+  } catch {}
+  function persistAndBroadcastSharedNote() {
+    if (!sharedNoteField) return;
+    sharedNoteText = sharedNoteField.value.slice(0, 3000);
+    try { localStorage.setItem(noteKey, sharedNoteText); } catch {}
+    if (dataChannel && dataChannel.readyState === "open") {
+      try { dataChannel.send(JSON.stringify({ type: "shared-note", text: sharedNoteText })); } catch {}
+      if (noteStatus) noteStatus.textContent = "Note saved and shared with the paired device.";
+    } else if (noteStatus) {
+      noteStatus.textContent = "Note saved on this device. Pair another device to share it.";
+    }
+  }
+  applyIncomingSharedNote = incoming => {
+    if (typeof incoming !== "string") return;
+    sharedNoteText = incoming.slice(0, 3000);
+    if (sharedNoteField) sharedNoteField.value = sharedNoteText;
+    try { localStorage.setItem(noteKey, sharedNoteText); } catch {}
+    if (noteStatus) noteStatus.textContent = "Received the latest shared note from the paired device.";
+  };
+  sendCurrentSharedNote = () => {
+    if (!dataChannel || dataChannel.readyState !== "open") return;
+    try { dataChannel.send(JSON.stringify({ type: "shared-note", text: sharedNoteText.slice(0, 3000) })); } catch {}
+  };
+  sharedNoteField?.addEventListener("input", persistAndBroadcastSharedNote);
 
   function showRouteStatus() {
     const output = byId("routeStatus");
@@ -1161,6 +1330,26 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
 
   let tasks = [];
   try { tasks = JSON.parse(localStorage.getItem(tasksKey) || "[]"); if (!Array.isArray(tasks)) tasks = []; } catch {}
+  function broadcastTasks() {
+    if (!dataChannel || dataChannel.readyState !== "open") return;
+    try {
+      dataChannel.send(JSON.stringify({ type: "shared-tasks", tasks: tasks.slice(0, 50).map(task => ({
+        id: String(task.id || "").slice(0, 80),
+        text: String(task.text || "").slice(0, 120),
+        done: !!task.done
+      })) }));
+    } catch {}
+  }
+  applyIncomingTaskSnapshot = incoming => {
+    if (!Array.isArray(incoming)) return;
+    tasks = incoming.slice(0, 50).filter(task => task && typeof task.text === "string")
+      .map(task => ({ id: String(task.id || "").slice(0, 80) || String(Date.now()) + Math.random(), text: task.text.slice(0, 120), done: !!task.done }));
+    try { localStorage.setItem(tasksKey, JSON.stringify(tasks)); } catch {}
+    renderTasks();
+    const status = byId("taskSyncStatus");
+    if (status) status.textContent = "Received the latest shared task list from the paired device.";
+  };
+  sendCurrentTaskSnapshot = broadcastTasks;
   function renderTasks() {
     const list = byId("taskList");
     if (!list) return;
@@ -1185,13 +1374,16 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
   function persistTasks() {
     try { localStorage.setItem(tasksKey, JSON.stringify(tasks.slice(0, 50))); } catch {}
     renderTasks();
+    broadcastTasks();
+    const status = byId("taskSyncStatus");
+    if (status) status.textContent = dataChannel && dataChannel.readyState === "open" ? "Task changes shared with the paired device." : "Saved on this device. Pair another device to share tasks.";
   }
   byId("taskForm")?.addEventListener("submit", event => {
     event.preventDefault();
     const input = byId("taskInput");
     const value = input.value.trim();
     if (!value) return;
-    tasks.unshift({ text: value.slice(0, 120), done: false });
+    tasks.unshift({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 80), text: value.slice(0, 120), done: false });
     tasks = tasks.slice(0, 50);
     input.value = "";
     persistTasks();
