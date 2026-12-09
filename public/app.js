@@ -3,6 +3,7 @@ const modal = $("#modal");
 let socket = null;
 let pairingRole = null;
 let pendingPairRequestId = null;
+let pendingPairRequests = [];
 let currentCode = "";
 let peerConnection = null;
 let dataChannel = null;
@@ -84,9 +85,10 @@ function handlePairMessage(data) {
     setPairActions("created");
     setPairStatus("On your other device, open this website and enter the code. It expires in 5 minutes.", "success");
   } else if (data.type === "join-request") {
-    pendingPairRequestId = data.peerId || null;
+    if (data.peerId && !pendingPairRequests.includes(data.peerId)) pendingPairRequests.push(data.peerId);
+    pendingPairRequestId = pendingPairRequests[0] || null;
     setPairActions("request");
-    setPairStatus("A device entered your code. Approve only if it is your device.", "warning");
+    setPairStatus("A device is requesting access. Approve only if you recognize it. Waiting requests: " + pendingPairRequests.length + ".", "warning");
   } else if (data.type === "waiting-approval") {
     setPairStatus(data.message, "warning");
   } else if (data.type === "paired" && data.peerId) {
@@ -893,8 +895,8 @@ $("#joinPairForm").addEventListener("submit", async (event) => {
     if (ws.readyState === WebSocket.OPEN) sendPairMessage({ type: "join", code });
   } catch (error) { setPairStatus(error.message, "error"); }
 });
-$("#approveBtn").addEventListener("click", () => { sendPairMessage({ type: "approve", peerId: pendingPairRequestId }); pendingPairRequestId = null; setPairActions("created"); setPairStatus("Approval sent. You can approve another device when its request appears.", "success"); });
-$("#rejectBtn").addEventListener("click", () => { sendPairMessage({ type: "reject", peerId: pendingPairRequestId }); pendingPairRequestId = null; setPairActions("created"); setPairStatus("Request declined.", "warning"); });
+$("#approveBtn").addEventListener("click", () => { const id = pendingPairRequests.shift() || pendingPairRequestId; if (!id) return; sendPairMessage({ type: "approve", peerId: id }); pendingPairRequestId = pendingPairRequests[0] || null; setPairActions(pendingPairRequestId ? "request" : "created"); setPairStatus(pendingPairRequestId ? "Approval sent. Next device is waiting. Requests left: " + pendingPairRequests.length : "Approval sent. You can approve another device when its request appears.", "success"); });
+$("#rejectBtn").addEventListener("click", () => { const id = pendingPairRequests.shift() || pendingPairRequestId; if (!id) return; sendPairMessage({ type: "reject", peerId: id }); pendingPairRequestId = pendingPairRequests[0] || null; setPairActions(pendingPairRequestId ? "request" : "created"); setPairStatus(pendingPairRequestId ? "Request declined. Another device is waiting." : "Request declined.", "warning"); });
 $("#copyCodeBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(currentCode);
