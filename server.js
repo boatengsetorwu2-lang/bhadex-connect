@@ -238,6 +238,7 @@ wss.on("connection", (ws) => {
       room.guests.delete(peerId);
       if (room.guest === ws) room.guest = room.guests.values().next().value?.ws || null;
       send(room.host, { type: "peer-left", peerId, message: "A connected device disconnected." });
+      for (const item of room.guests.values()) if (item.approved) send(item.ws, { type: "peer-left", peerId, message: "A connected device disconnected." });
     }
     if (!room.guests.size) room.approved = false;
   });
