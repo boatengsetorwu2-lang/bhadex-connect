@@ -345,9 +345,14 @@ function configureDataChannel(channel) {
   };
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
+    if (incomingFile) {
+      incomingFile = null;
+      setTransferStatus("Connection closed before the file finished. Partial data was discarded.", "error");
+    }
+    if (outgoingTransferActive) outgoingTransferCancelled = true;
     remoteControlAllowed = false;
     updateRemoteControlUI();
-    setTransferStatus("File connection closed.");
+    if (!incomingFile) setTransferStatus("File connection closed.");
   };
   channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
   channel.onmessage = event => {
