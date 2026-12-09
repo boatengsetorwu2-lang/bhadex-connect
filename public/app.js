@@ -864,67 +864,34 @@ $("#copyCodeBtn").addEventListener("click", async () => {
   } catch { setPairStatus("Your code is " + currentCode + ". Copy it manually.", "success"); }
 });
 
-$("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-const PAGE_ALIASES = {
-  overview: "overview", connect: "connect", files: "files", fileTransferPanel: "files",
-  mirror: "screen", screenMirrorPanel: "screen", screen: "screen",
-  calls: "tools", features: "tools", tools: "tools",
-  messages: "messages", chatPanel: "messages",
-  media: "live-cam", mediaPanel: "live-cam", "live-cam": "live-cam",
-  remote: "remote", remoteControlPanel: "remote",
-  offline: "offline", offlinePanel: "offline",
-  history: "history", historyPanel: "history",
-  innovation: "innovations", innovation20: "innovations", innovation30Grid: "innovations", innovations: "innovations",
-  futureLab: "future-lab", "future-lab": "future-lab",
-  nextDimension: "next-dimension", "next-dimension": "next-dimension",
-  "how-it-works": "help", help: "help"
-};
-function renderWorkspacePage(route, push = false) {
-  const requested = (route || "overview").replace(/^#/, "");
-  const page = PAGE_ALIASES[requested] || "overview";
-  document.body.dataset.page = page;
-  const activeHref = page === "live-cam" ? "#live-cam" : page === "remote" ? "#remote" : page === "screen" ? "#screen" : page === "messages" ? "#messages" : page === "future-lab" ? "#future-lab" : page === "next-dimension" ? "#next-dimension" : page === "innovations" ? "#innovations" : page === "tools" ? "#files" : "#" + page;
-  document.querySelectorAll(".nav-link").forEach(link => link.classList.toggle("active", link.getAttribute("href") === activeHref));
-  const pageTitles = {
-    overview:"Overview",connect:"Connect devices",files:"File transfer",screen:"Screen mirroring",
-    tools:"Device tools",messages:"Messages","live-cam":"Live camera",remote:"Remote workspace",
-    offline:"Offline connection",history:"Activity history",innovations:"Innovations",
-    "future-lab":"Future Lab","next-dimension":"Next Dimension",help:"How it works"
-  };
-  const crumb = $(".crumb");
-  if (crumb) crumb.innerHTML = 'Workspace <span>/</span> ' + pageTitles[page];
-  document.querySelectorAll(".main > .welcome, .main > .section, .main > .transfer-panel").forEach(view => {
-    view.classList.remove("page-transition");
-  });
-  const activeView = page === "overview" ? $(".welcome")
-    : page === "connect" ? $("#connect")
-    : ["files","screen","tools","messages","live-cam","remote"].includes(page) ? $("#features")
-    : page === "offline" ? $("#offlinePanel")
-    : page === "history" ? $("#historyPanel")
-    : page === "innovations" ? $("#innovation")
-    : page === "future-lab" ? $("#futureLab")
-    : page === "next-dimension" ? $("#nextDimension")
-    : $("#how-it-works");
-  if (activeView) {
-    activeView.classList.remove("page-transition");
-    void activeView.offsetWidth;
-    activeView.classList.add("page-transition");
-  }
-  if (push && location.hash !== "#" + requested) history.pushState({ page }, "", "#" + requested);
-  $("#sidebar").classList.remove("open");
+// BHADEX NEXUS navigation: real document routes, accessible mobile drawer, no competing hash router.
+const menuButton = $("#menuBtn");
+const sidebar = $("#sidebar");
+function closeSidebar() {
+  sidebar.classList.remove("open");
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-label", "Open navigation");
 }
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener("click", event => {
-    const route = link.getAttribute("href").slice(1);
-    if (!route) return;
-    event.preventDefault();
-    renderWorkspacePage(route, true);
-  });
+menuButton.addEventListener("click", () => {
+  const open = sidebar.classList.toggle("open");
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
 });
-window.addEventListener("popstate", () => renderWorkspacePage(location.hash.slice(1) || "overview"));
-window.addEventListener("hashchange", () => renderWorkspacePage(location.hash.slice(1) || "overview"));
-renderWorkspacePage(location.hash.slice(1) || "overview");
-
+document.querySelectorAll(".sidebar .nav-link").forEach(link => link.addEventListener("click", closeSidebar));
+document.addEventListener("click", event => {
+  if (window.matchMedia("(max-width: 900px)").matches && sidebar.classList.contains("open") &&
+      !sidebar.contains(event.target) && !menuButton.contains(event.target)) closeSidebar();
+});
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeSidebar(); });
+const shortcutRoutes = {
+  "#connect": "/connect.html", "#files": "/tools.html", "#mirror": "/tools.html",
+  "#calls": "/tools.html", "#messages": "/tools.html", "#media": "/tools.html",
+  "#remote": "/tools.html", "#how-it-works": "/help.html"
+};
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  const destination = shortcutRoutes[link.getAttribute("href")];
+  if (destination) link.setAttribute("href", destination);
+});
 function updateNetworkStatus() {
   const online = navigator.onLine;
   $("#networkStatus").textContent = online ? "Online" : "Offline";
