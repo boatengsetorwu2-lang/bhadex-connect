@@ -56,8 +56,13 @@ wss.on("connection", (ws) => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return send(ws, { type: "error", message: "Invalid message." }); }
 
+    if (!msg || typeof msg !== "object" || Array.isArray(msg) || typeof msg.type !== "string") {
+      return send(ws, { type: "error", message: "Invalid message format." });
+    }
+
     if (msg.type === "create") {
       if (ws.roomCode) return send(ws, { type: "error", message: "This browser is already in a pairing session." });
+      if (rooms.size >= 500) return send(ws, { type: "error", message: "The pairing service is busy. Please try again shortly." });
       const code = newCode();
       const room = { host: ws, guest: null, approved: false, timer: setTimeout(() => {
         send(room.host, { type: "expired", message: "This pairing code expired. Create a new one." });
@@ -120,7 +125,29 @@ wss.on("connection", (ws) => {
 
     if (msg.type === "signal" && room.approved) {
       const peer = ws.role === "host" ? room.guest : room.host;
-      if (peer) send(peer, { type: "signal", data: msg.data });
+      if (!peer || peer.readyState !== WebSocket.OPEN) return;
+      if (!msg.data || typeof msg.data !== "object" || Array.isArray(msg.data)) {
+        return send(ws, { type: "error", message: "Invalid connection signal." });
+      }
+      const now = Date.now();
+      if (!ws.signalWindow || now - ws.signalWindow.startedAt >= 10000) {
+        ws.signalWindow = { startedAt: now, count: 0 };
+      }
+      ws.signalWindow.count += 1;
+      if (ws.signalWindow.count > 120) {
+        return send(ws, { type: "error", message: "Connection setup is sending too many updates. Please retry pairing." });
+      }
+      const hasDescription = msg.data.description && typeof msg.data.description === "object"
+        && ["offer", "answer"].includes(msg.data.description.type)
+        && typeof msg.data.description.sdp === "string"
+        && msg.data.description.sdp.length <= 100000;
+      const hasCandidate = msg.data.candidate && typeof msg.data.candidate === "object"
+        && typeof msg.data.candidate.candidate === "string"
+        && msg.data.candidate.candidate.length <= 4096;
+      if (!hasDescription && !hasCandidate) {
+        return send(ws, { type: "error", message: "Unsupported connection signal." });
+      }
+      send(peer, { type: "signal", data: msg.data });
     }
   });
 
