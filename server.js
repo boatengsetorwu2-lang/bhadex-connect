@@ -33,6 +33,35 @@ app.get("/api/rtc-config", (_req, res) => {
   res.json({ iceServers, turnConfigured: iceServers.length > 2 });
 });
 
+const translateWindows = new Map();
+app.post("/api/translate", async (req, res) => {
+  const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
+  const source = typeof req.body?.source === "string" ? req.body.source.slice(0, 12) : "auto";
+  const target = typeof req.body?.target === "string" ? req.body.target.slice(0, 12) : "en";
+  if (!text || text.length > 3000) return res.status(400).json({ error: "Enter text up to 3,000 characters." });
+  if (!/^[a-z-]+$/i.test(source) || !/^[a-z-]+$/i.test(target)) return res.status(400).json({ error: "Invalid language selection." });
+  const now = Date.now(), ip = req.ip || "unknown";
+  let window = translateWindows.get(ip);
+  if (!window || now - window.startedAt > 60000) window = { startedAt: now, count: 0 };
+  window.count += 1; translateWindows.set(ip, window);
+  if (window.count > 10) return res.status(429).json({ error: "Translation limit reached. Wait one minute and try again." });
+  const endpoint = process.env.TRANSLATION_API_URL;
+  if (!endpoint) return res.status(503).json({ error: "Translation service is not configured. Set TRANSLATION_API_URL in the hosting environment." });
+  try {
+    const url = endpoint.replace(/\\/$/, "") + "/translate";
+    const payload = { q: text, source, target, format: "text" };
+    if (process.env.TRANSLATION_API_KEY) payload.api_key = process.env.TRANSLATION_API_KEY;
+    const upstream = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) });
+    if (!upstream.ok) return res.status(502).json({ error: "Translation provider returned an error (" + upstream.status + ")." });
+    const result = await upstream.json();
+    if (typeof result.translatedText !== "string") return res.status(502).json({ error: "Translation provider returned an unsupported response." });
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ translatedText: result.translatedText.slice(0, 12000), detectedLanguage: result.detectedLanguage || null });
+  } catch (error) {
+    return res.status(502).json({ error: "Translation provider could not be reached. Check its URL and availability." });
+  }
+});
+
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     ok: true,
