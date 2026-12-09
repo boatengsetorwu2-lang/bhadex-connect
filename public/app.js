@@ -23,6 +23,8 @@ let remoteMediaStream = new MediaStream();
 let isPaired = false;
 let chatPending = new Map();
 let remoteControlAllowed = false;
+let applyIncomingTaskSnapshot = null;
+let sendCurrentTaskSnapshot = null;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const CHUNK_SIZE = 16 * 1024;
 
@@ -342,6 +344,7 @@ function configureDataChannel(channel) {
     setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
     $("#sendFileBtn").disabled = false;
     updateRemoteControlUI();
+    if (typeof sendCurrentTaskSnapshot === "function") sendCurrentTaskSnapshot();
   };
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
@@ -361,6 +364,10 @@ function configureDataChannel(channel) {
       try { packet = JSON.parse(event.data); } catch {}
       if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) {
         handleRemoteControlPacket(packet);
+        return;
+      }
+      if (packet && packet.type === "shared-tasks") {
+        if (typeof applyIncomingTaskSnapshot === "function") applyIncomingTaskSnapshot(packet.tasks);
         return;
       }
     }
@@ -1228,6 +1235,26 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
 
   let tasks = [];
   try { tasks = JSON.parse(localStorage.getItem(tasksKey) || "[]"); if (!Array.isArray(tasks)) tasks = []; } catch {}
+  function broadcastTasks() {
+    if (!dataChannel || dataChannel.readyState !== "open") return;
+    try {
+      dataChannel.send(JSON.stringify({ type: "shared-tasks", tasks: tasks.slice(0, 50).map(task => ({
+        id: String(task.id || "").slice(0, 80),
+        text: String(task.text || "").slice(0, 120),
+        done: !!task.done
+      })) }));
+    } catch {}
+  }
+  applyIncomingTaskSnapshot = incoming => {
+    if (!Array.isArray(incoming)) return;
+    tasks = incoming.slice(0, 50).filter(task => task && typeof task.text === "string")
+      .map(task => ({ id: String(task.id || "").slice(0, 80) || String(Date.now()) + Math.random(), text: task.text.slice(0, 120), done: !!task.done }));
+    try { localStorage.setItem(tasksKey, JSON.stringify(tasks)); } catch {}
+    renderTasks();
+    const status = byId("taskSyncStatus");
+    if (status) status.textContent = "Received the latest shared task list from the paired device.";
+  };
+  sendCurrentTaskSnapshot = broadcastTasks;
   function renderTasks() {
     const list = byId("taskList");
     if (!list) return;
@@ -1252,13 +1279,16 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
   function persistTasks() {
     try { localStorage.setItem(tasksKey, JSON.stringify(tasks.slice(0, 50))); } catch {}
     renderTasks();
+    broadcastTasks();
+    const status = byId("taskSyncStatus");
+    if (status) status.textContent = dataChannel && dataChannel.readyState === "open" ? "Task changes shared with the paired device." : "Saved on this device. Pair another device to share tasks.";
   }
   byId("taskForm")?.addEventListener("submit", event => {
     event.preventDefault();
     const input = byId("taskInput");
     const value = input.value.trim();
     if (!value) return;
-    tasks.unshift({ text: value.slice(0, 120), done: false });
+    tasks.unshift({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).slice(0, 80), text: value.slice(0, 120), done: false });
     tasks = tasks.slice(0, 50);
     input.value = "";
     persistTasks();
