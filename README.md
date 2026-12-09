@@ -214,11 +214,9 @@ BHADEX CONNECT now presents each major tool as its own focused workspace screen:
 - Use credentials from a TURN provider. TURN relays may incur bandwidth charges. Do not publish credentials in the repository.
 
 ### Translation configuration
-- The `/api/translate` endpoint supports a LibreTranslate-compatible `/translate` API.
-- Configure `TRANSLATION_API_URL` in Render (base URL, without the `/translate` path).
-- Configure `TRANSLATION_API_KEY` if the provider requires it.
-- Language availability depends on the chosen provider/model; Akan/Twi may not be supported by every provider.
-- The UI returns a clear setup message until the provider is configured. Do not treat translation as available before a successful live test.
+- The in-site Text Translator uses the MyMemory public translation service by default. Text entered is sent to that third party; avoid submitting passwords or confidential information.
+- Language availability and translation quality depend on the provider; Akan/Twi may not be supported for every language pair.
+- An optional server endpoint `/api/translate` is also available for a LibreTranslate-compatible provider. Configure `TRANSLATION_API_URL` (base URL, without `/translate`) and optionally `TRANSLATION_API_KEY` in Render to use that endpoint from a custom client.
 
 ### Hosting and operational notes
 - Pairing rooms remain in server memory. This implementation expects one running Node server instance; horizontal replicas require shared room state and pub/sub.
