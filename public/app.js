@@ -406,7 +406,7 @@ function configureDataChannel(channel) {
       }
       if (packet && packet.type === "studio-sync") { window.dispatchEvent(new CustomEvent("bhadex:studio-sync", { detail: packet.payload || {} })); return; }
       if (packet && packet.type === "voice-call-invite") { window.dispatchEvent(new Event("bhadex:voice-call-invite")); return; }
-      if (packet && packet.type === "voice-call-end") { endBhadexVoiceCall(true); return; }
+      if (packet && packet.type === "voice-call-end") { endBhadexVoiceCall(true); window.dispatchEvent(new Event("bhadex:voice-call-end")); return; }
       if (packet && packet.type === "shared-tasks") {
         if (typeof applyIncomingTaskSnapshot === "function") applyIncomingTaskSnapshot(packet.tasks);
         return;
