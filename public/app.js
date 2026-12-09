@@ -395,6 +395,8 @@ function configureDataChannel(channel) {
         return;
       }
       if (packet && packet.type === "studio-sync") { window.dispatchEvent(new CustomEvent("bhadex:studio-sync", { detail: packet.payload || {} })); return; }
+      if (packet && packet.type === "voice-call-invite") { window.dispatchEvent(new Event("bhadex:voice-call-invite")); return; }
+      if (packet && packet.type === "voice-call-end") { endBhadexVoiceCall(true); return; }
       if (packet && packet.type === "shared-tasks") {
         if (typeof applyIncomingTaskSnapshot === "function") applyIncomingTaskSnapshot(packet.tasks);
         return;
@@ -688,22 +690,37 @@ async function renegotiateScreen() {
   await peerConnection.setLocalDescription(offer);
   sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
 }
+async function acceptBhadexVoiceCall() {
+  const status=document.getElementById("voiceCallStatus"),button=document.getElementById("voiceCallToggle"),accept=document.getElementById("voiceCallAccept");
+  if(!peerConnection||peerConnection.connectionState!=="connected")return;
+  try{
+    bhadexCallStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    const audio=mediaTransceivers.find(item=>item.receiver.track.kind==="audio"),track=bhadexCallStream.getAudioTracks()[0];
+    if(!audio||!track)throw new Error("Microphone or audio channel unavailable.");
+    await audio.sender.replaceTrack(track);audio.direction="sendrecv";await renegotiateScreen();
+    if(accept)accept.hidden=true;if(button)button.textContent="End website voice call";
+    if(status)status.textContent="You joined the website voice call. Both devices can now speak.";
+  }catch(error){if(bhadexCallStream)bhadexCallStream.getTracks().forEach(track=>track.stop());bhadexCallStream=null;if(status)status.textContent=error.name==="NotAllowedError"?"Microphone permission was denied.":error.message;}
+}
+function endBhadexVoiceCall(remote=false) {
+  if(bhadexCallStream){bhadexCallStream.getTracks().forEach(track=>track.stop());bhadexCallStream=null;}
+  const audio=mediaTransceivers.find(item=>item.receiver.track.kind==="audio");
+  if(audio){audio.sender.replaceTrack(null).catch(()=>{});audio.direction="recvonly";}
+  const button=document.getElementById("voiceCallToggle"),accept=document.getElementById("voiceCallAccept"),status=document.getElementById("voiceCallStatus");
+  if(button)button.textContent="Start website voice call";if(accept)accept.hidden=true;
+  if(status)status.textContent=remote?"The other device ended the website voice call.":"Website voice call ended.";
+}
 async function toggleBhadexVoiceCall() {
   const status = document.getElementById("voiceCallStatus");
   const button = document.getElementById("voiceCallToggle");
   if (!peerConnection || peerConnection.connectionState !== "connected") { if(status)status.textContent="Pair the two devices first."; return; }
   const audio = mediaTransceivers.find(item => item.receiver.track.kind === "audio");
   if (!audio) { if(status)status.textContent="Audio channel is unavailable in this browser."; return; }
-  if (bhadexCallStream) {
-    bhadexCallStream.getTracks().forEach(track => track.stop()); bhadexCallStream = null;
-    await audio.sender.replaceTrack(null); audio.direction = "recvonly"; await renegotiateScreen();
-    if(button)button.textContent="Start website voice call";
-    if(status)status.textContent="Your microphone is off. The call has ended on this device."; return;
-  }
+  if (bhadexCallStream) { endBhadexVoiceCall(); if(dataChannel&&dataChannel.readyState==="open")dataChannel.send(JSON.stringify({type:"voice-call-end"})); return; }
   try {
     bhadexCallStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
     const track=bhadexCallStream.getAudioTracks()[0]; if(!track)throw new Error("No microphone track was provided.");
-    await audio.sender.replaceTrack(track); audio.direction = "sendrecv"; await renegotiateScreen();
+    await audio.sender.replaceTrack(track); audio.direction = "sendrecv"; if(dataChannel&&dataChannel.readyState==="open")dataChannel.send(JSON.stringify({type:"voice-call-invite"})); await renegotiateScreen();
     if(button)button.textContent="End website voice call";
     if(status)status.textContent="Website voice call active. Your microphone is live; use End call to stop it.";
     track.addEventListener("ended",()=>{bhadexCallStream=null;if(button)button.textContent="Start website voice call";if(status)status.textContent="Microphone ended.";},{once:true});
