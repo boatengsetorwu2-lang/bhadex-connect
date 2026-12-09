@@ -344,7 +344,9 @@ function configureDataChannel(channel) {
     setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
     $("#sendFileBtn").disabled = false;
     updateRemoteControlUI();
-    if (typeof sendCurrentTaskSnapshot === "function") sendCurrentTaskSnapshot();
+    // The host owns the initial checklist snapshot; avoid two peers overwriting
+    // each other with simultaneous startup snapshots.
+    if (pairingRole === "host" && typeof sendCurrentTaskSnapshot === "function") sendCurrentTaskSnapshot();
   };
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
