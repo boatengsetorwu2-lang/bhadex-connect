@@ -1,8 +1,8 @@
 {
   "name": "bhadex-connect",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
-  "description": "BHADEX NEXUS — multi-device mesh, camera wall and resumable transfer workspace",
+  "description": "BHADEX NEXUS — multi-device mesh, resumable transfers and ORBIT living workspace",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
