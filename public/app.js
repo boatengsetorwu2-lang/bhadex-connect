@@ -361,6 +361,7 @@ function configureDataChannel(channel) {
   channel.onopen = () => {
     setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
     $("#sendFileBtn").disabled = false;
+    window.dispatchEvent(new Event("bhadex:channel-open"));
     updateRemoteControlUI();
     // The host owns the initial checklist snapshot; avoid two peers overwriting
     // each other with simultaneous startup snapshots.
@@ -392,6 +393,7 @@ function configureDataChannel(channel) {
         if (typeof applyIncomingSharedNote === "function") applyIncomingSharedNote(packet.text);
         return;
       }
+      if (packet && packet.type === "studio-sync") { window.dispatchEvent(new CustomEvent("bhadex:studio-sync", { detail: packet.payload || {} })); return; }
       if (packet && packet.type === "shared-tasks") {
         if (typeof applyIncomingTaskSnapshot === "function") applyIncomingTaskSnapshot(packet.tasks);
         return;
