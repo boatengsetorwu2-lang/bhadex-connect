@@ -240,7 +240,7 @@ function resetPeerConnection() {
   if (remoteScreen) remoteScreen.srcObject = null;
   const shareButton = $("#shareScreenBtn");
   if (shareButton) { shareButton.disabled = true; shareButton.textContent = "Share screen"; }
-  dataChannel = null; peerConnection = null; pendingCandidates = []; incomingFile = null;
+  dataChannel = null; peerConnection = null; pendingCandidates = [];
   setTransferStatus("Not connected. Pair your devices first.");
   $("#sendFileBtn").disabled = true;
   if ($("#allowRemoteControl")) { $("#allowRemoteControl").checked = false; $("#allowRemoteControl").disabled = true; }
@@ -371,6 +371,8 @@ function configureDataChannel(channel) {
     setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
     $("#sendFileBtn").disabled = false;
     window.dispatchEvent(new Event("bhadex:channel-open"));
+    if (incomingFile) channel.send(JSON.stringify({ type: "file-resume-request", transferId: incomingFile.transferId, received: incomingFile.received }));
+    if (outgoingTransferState) channel.send(JSON.stringify({ type: "file-resume-available", transferId: outgoingTransferState.transferId }));
     updateRemoteControlUI();
     // The host owns the initial checklist snapshot; avoid two peers overwriting
     // each other with simultaneous startup snapshots.
@@ -380,11 +382,7 @@ function configureDataChannel(channel) {
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
     const hadIncompleteFile = !!incomingFile;
-    if (hadIncompleteFile) {
-      incomingFile = null;
-      setTransferStatus("Connection closed before the file finished. Partial data was discarded.", "error");
-    }
-    if (outgoingTransferActive) outgoingTransferCancelled = true;
+    if (hadIncompleteFile) setTransferStatus("Connection interrupted. Partial file data is being kept in this tab for a possible resume.", "warning");
     remoteControlAllowed = false;
     updateRemoteControlUI();
     if (!hadIncompleteFile) setTransferStatus("File connection closed.");
@@ -707,10 +705,19 @@ async function handleRtcSignal(data) {
 }
 let outgoingTransferCancelled = false;
 let outgoingTransferActive = false;
+let outgoingTransferState = null;
 function handleFilePacket(packet) {
   if (typeof packet === "string") {
     let meta;
     try { meta = JSON.parse(packet); } catch { return; }
+    if (meta.type === "file-resume-available" && incomingFile && meta.transferId === incomingFile.transferId) {
+      if (dataChannel && dataChannel.readyState === "open") dataChannel.send(JSON.stringify({ type: "file-resume-request", transferId: incomingFile.transferId, received: incomingFile.received }));
+      return;
+    }
+    if (meta.type === "file-resume-request") {
+      if (outgoingTransferState && meta.transferId === outgoingTransferState.transferId && dataChannel?.readyState === "open") resumeOutgoingTransfer(Math.max(0, Math.min(outgoingTransferState.file.size, Number(meta.received) || 0))).catch(error => setTransferStatus(error.message, "error"));
+      return;
+    }
     if (meta.type === "file-cancel") {
       if (incomingFile) {
         const name = incomingFile.name;
@@ -728,7 +735,8 @@ function handleFilePacket(packet) {
         setTransferStatus("A previous transfer was replaced by a new transfer.", "warning");
         incomingFile = null;
       }
-      incomingFile = { name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream").slice(0, 100), chunks: [], received: 0 };
+      if (incomingFile && incomingFile.transferId === meta.transferId) { setTransferStatus("Resuming " + incomingFile.name + " from " + incomingFile.received + " bytes."); return; }
+      incomingFile = { transferId: String(meta.transferId || crypto.randomUUID()), name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream").slice(0, 100), chunks: [], received: 0 };
       setTransferStatus("Receiving " + incomingFile.name + "… 0%");
     } else if (meta.type === "file-end" && incomingFile) {
       const transfer = incomingFile;
@@ -765,6 +773,48 @@ function handleFilePacket(packet) {
     setTransferStatus("Receiving " + incomingFile.name + "… " + pct + "%");
   }
 }
+async function transferFileFromOffset(state, offset) {
+  if (outgoingTransferActive) return;
+  if (!dataChannel || dataChannel.readyState !== "open") throw new Error("Connection interrupted. Keep both tabs open and reconnect to resume.");
+  outgoingTransferActive = true; outgoingTransferCancelled = false;
+  const cancelButton = $("#cancelFileBtn"); if (cancelButton) cancelButton.hidden = false;
+  try {
+    const file = state.file;
+    dataChannel.send(JSON.stringify({ type: "file-start", transferId: state.transferId, name: file.name, size: file.size, mime: file.type || "application/octet-stream", resume: offset > 0 }));
+    let position = offset;
+    while (position < file.size) {
+      if (outgoingTransferCancelled) throw new Error("cancelled");
+      if (!dataChannel || dataChannel.readyState !== "open") throw new Error("interrupted");
+      if (dataChannel.bufferedAmount > 1024 * 1024) { await new Promise(resolve => setTimeout(resolve, 60)); continue; }
+      const chunk = await file.slice(position, position + CHUNK_SIZE).arrayBuffer();
+      if (!dataChannel || dataChannel.readyState !== "open") throw new Error("interrupted");
+      dataChannel.send(chunk); position += chunk.byteLength; state.offset = position;
+      setTransferStatus("Sending " + file.name + "… " + Math.round(position / Math.max(file.size, 1) * 100) + "%");
+    }
+    if (!dataChannel || dataChannel.readyState !== "open") throw new Error("interrupted");
+    dataChannel.send(JSON.stringify({ type: "file-end", transferId: state.transferId }));
+    recordActivity("Sent file: " + file.name);
+    outgoingTransferState = null;
+    setTransferStatus("File sent successfully.", "success");
+  } catch (error) {
+    if (error.message === "cancelled") {
+      if (dataChannel?.readyState === "open") dataChannel.send(JSON.stringify({ type: "file-cancel", transferId: state.transferId }));
+      outgoingTransferState = null;
+      setTransferStatus("File transfer cancelled.", "warning");
+    } else {
+      outgoingTransferState = state;
+      setTransferStatus("Connection interrupted. Keep this tab open and reconnect both devices; the transfer can resume from the last received position.", "warning");
+    }
+  } finally {
+    outgoingTransferActive = false; outgoingTransferCancelled = false;
+    if (cancelButton) cancelButton.hidden = true;
+  }
+}
+async function resumeOutgoingTransfer(offset) {
+  if (!outgoingTransferState || outgoingTransferActive) return;
+  const state = outgoingTransferState;
+  await transferFileFromOffset(state, offset);
+}
 async function sendSelectedFile() {
   const files = Array.from($("#fileInput").files || []);
   if (!files.length) return setTransferStatus("Choose one or more files first.", "error");
@@ -772,40 +822,14 @@ async function sendSelectedFile() {
   if (outgoingTransferActive) return;
   const tooLarge = files.find(file => file.size > MAX_FILE_SIZE);
   if (tooLarge) return setTransferStatus(tooLarge.name + " exceeds the 20 MB per-file limit.", "error");
-  outgoingTransferCancelled = false;
-  outgoingTransferActive = true;
-  const cancelButton = $("#cancelFileBtn");
-  if (cancelButton) cancelButton.hidden = false;
-  try {
-    for (let index = 0; index < files.length; index++) {
-      const file = files[index];
-      if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
-      dataChannel.send(JSON.stringify({ type: "file-start", name: file.name, size: file.size, mime: file.type || "application/octet-stream" }));
-      let offset = 0;
-      while (offset < file.size) {
-        if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
-        if (dataChannel.bufferedAmount > 1024 * 1024) await new Promise(resolve => setTimeout(resolve, 60));
-        else {
-          const chunk = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
-          if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
-          dataChannel.send(chunk); offset += chunk.byteLength;
-          const pct = file.size ? Math.round(offset / file.size * 100) : 100;
-          setTransferStatus("Sending file " + (index + 1) + "/" + files.length + ": " + file.name + "… " + pct + "%");
-        }
-      }
-      if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
-      dataChannel.send(JSON.stringify({ type: "file-end" }));
-      recordActivity("Sent file: " + file.name);
-    }
-    setTransferStatus(files.length === 1 ? "File sent successfully." : files.length + " files sent successfully, one at a time.", "success");
-    $("#fileInput").value = "";
-  } catch (error) {
-    if (dataChannel && dataChannel.readyState === "open") { try { dataChannel.send(JSON.stringify({ type: "file-cancel" })); } catch {} }
-    setTransferStatus(error.message === "cancelled" ? "File transfer cancelled or connection lost." : "File transfer failed: " + error.message, "error");
-  } finally {
-    outgoingTransferActive = false; outgoingTransferCancelled = false;
-    if (cancelButton) cancelButton.hidden = true;
+  for (const file of files) {
+    if (outgoingTransferCancelled) break;
+    const state = { file, transferId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(), offset: 0 };
+    outgoingTransferState = state;
+    await transferFileFromOffset(state, 0);
+    if (outgoingTransferState) break;
   }
+  if (!outgoingTransferState) $("#fileInput").value = "";
 }
 function cancelOutgoingFileTransfer() {
   if (!outgoingTransferActive) return;
