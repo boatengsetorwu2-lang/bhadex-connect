@@ -198,6 +198,7 @@ function resetPeerConnection() {
   if (screenStream) screenStream.getTracks().forEach(track => track.stop());
   if (cameraRecorder && cameraRecorder.state !== "inactive") { try { cameraRecorder.stop(); } catch {} }
   if (mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+  if (bhadexCallStream) { bhadexCallStream.getTracks().forEach(track => track.stop()); bhadexCallStream = null; }
   screenStream = null; screenTransceiver = null; mediaStream = null; mediaTransceivers = [];
   liveCameraFacing = "environment"; liveMicMuted = false;
   const localPreview = $("#localCameraPreview");
@@ -680,6 +681,45 @@ async function stopScreenShare() {
   $("#screenStatus").textContent = "Screen sharing stopped.";
 }
 
+let bhadexCallStream = null;
+async function renegotiateScreen() {
+  if (!peerConnection || !isPaired) throw new Error("Pair the devices first.");
+  const offer = await peerConnection.createOffer();
+  await peerConnection.setLocalDescription(offer);
+  sendPairMessage({ type: "signal", data: { description: peerConnection.localDescription } });
+}
+async function toggleBhadexVoiceCall() {
+  const status = document.getElementById("voiceCallStatus");
+  const button = document.getElementById("voiceCallToggle");
+  if (!peerConnection || peerConnection.connectionState !== "connected") { if(status)status.textContent="Pair the two devices first."; return; }
+  const audio = mediaTransceivers.find(item => item.receiver.track.kind === "audio");
+  if (!audio) { if(status)status.textContent="Audio channel is unavailable in this browser."; return; }
+  if (bhadexCallStream) {
+    bhadexCallStream.getTracks().forEach(track => track.stop());
+    bhadexCallStream = null;
+    await audio.sender.replaceTrack(null);
+    audio.direction = "recvonly";
+    await renegotiateScreen();
+    if(button)button.textContent="Start website voice call";
+    if(status)status.textContent="Your microphone is off. The call has ended on this device.";
+    return;
+  }
+  try {
+    bhadexCallStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    const track=bhadexCallStream.getAudioTracks()[0];
+    if(!track)throw new Error("No microphone track was provided.");
+    await audio.sender.replaceTrack(track);
+    audio.direction = "sendrecv";
+    await renegotiateScreen();
+    if(button)button.textContent="End website voice call";
+    if(status)status.textContent="Website voice call active. Your microphone is live; use End call to stop it.";
+    track.addEventListener("ended",()=>{bhadexCallStream=null;if(button)button.textContent="Start website voice call";if(status)status.textContent="Microphone ended.";},{once:true});
+  } catch(error) {
+    if(bhadexCallStream)bhadexCallStream.getTracks().forEach(track=>track.stop());
+    bhadexCallStream=null;
+    if(status)status.textContent=error.name==="NotAllowedError"?"Microphone permission was denied. Allow it in your browser and retry.":error.message;
+  }
+}
 async function handleRtcSignal(data) {
   if (!peerConnection) return;
   if (data.description) {
