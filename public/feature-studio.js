@@ -8,7 +8,7 @@ const say=m=>{if($("studioStatus"))$("studioStatus").textContent=m;};
 const send=p=>{try{if(typeof dataChannel!=="undefined"&&dataChannel?.readyState==="open"){dataChannel.send(JSON.stringify({type:"studio-sync",payload:p}));return true;}}catch{}return false;};
 function build(){
 const root=document.createElement("section");root.className="section studio-section";root.id="featureStudio";
-root.innerHTML=\`
+root.innerHTML=`
 <div class="section-heading"><div><div class="eyebrow">WORKING EXPANSION PACK</div><h2>BHADEX FEATURE STUDIO</h2><p>Practical tools that run in this browser, with optional sync when devices are paired.</p></div><span class="tag">LOCAL-FIRST</span></div>
 <p class="studio-status" id="studioStatus">Feature Studio ready. Data stays in this browser unless you choose to sync or export it.</p>
 <div class="studio-grid">
@@ -22,7 +22,7 @@ root.innerHTML=\`
 <article class="studio-card"><h3>08 · REMOTE WHITEBOARD</h3><p>Draw locally and save a picture of your board.</p><canvas id="studioBoard" width="900" height="420"></canvas><div class="studio-actions"><button id="boardClear" class="secondary-btn">Clear</button><button id="boardSave" class="primary-btn">Download board</button></div></article>
 <article class="studio-card"><h3>09 · MISSION CONTROL</h3><p>Run a sequence of supported workspace navigation actions.</p><label><input type="checkbox" id="missionNote" checked> Open shared note</label><label><input type="checkbox" id="missionTasks" checked> Open tasks</label><label><input type="checkbox" id="missionCamera"> Open camera panel (start manually)</label><button id="missionRun" class="primary-btn">Run workflow</button><small id="missionStatus"></small></article>
 <article class="studio-card"><h3>10 · SMART FILE SEARCH</h3><p>Search files you explicitly select in the transfer picker.</p><input id="fileSearch" placeholder="Search selected files"><ul id="fileResults" class="studio-list"></ul></article>
-</div>\`;
+</div>`;
 (document.getElementById("features")||document.querySelector("main"))?.append(root);
 $("studioRole").value=state.role; renderSnaps();renderPortal();renderNetwork();initBoard();initSpace();renderFiles();
 $("snapSave").onclick=()=>{const d={note:$("sharedWorkspace")?.value||"",tasks:readTasks(),role:state.role,savedAt:Date.now()};state.snapshots.unshift({id:String(Date.now()),name:$("snapName").value.trim()||"Snapshot "+new Date().toLocaleString(),data:d});state.snapshots=state.snapshots.slice(0,30);save();renderSnaps();say("Snapshot saved locally.");};
