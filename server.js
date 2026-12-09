@@ -48,7 +48,7 @@ app.post("/api/translate", async (req, res) => {
   const endpoint = process.env.TRANSLATION_API_URL;
   if (!endpoint) return res.status(503).json({ error: "Translation service is not configured. Set TRANSLATION_API_URL in the hosting environment." });
   try {
-    const url = endpoint.replace(/\\/$/, "") + "/translate";
+    const url = endpoint.replace(/\/$/, "") + "/translate";
     const payload = { q: text, source, target, format: "text" };
     if (process.env.TRANSLATION_API_KEY) payload.api_key = process.env.TRANSLATION_API_KEY;
     const upstream = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) });
