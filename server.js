@@ -70,6 +70,9 @@ app.get("/api/health", (_req, res) => {
     pairing: "available",
     messaging: "available",
     websocket: "available",
+    maxGuestDevices: 8,
+    turnConfigured: !!(process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL),
+    translationConfigured: !!process.env.TRANSLATION_API_URL,
     uptimeSeconds: Math.floor(process.uptime())
   });
 });
