@@ -1,7 +1,7 @@
 {
-  "name": "BHADEX CONNECT",
-  "short_name": "BHADEX CONNECT",
-  "description": "Connect your phone and computer.",
+  "name": "BHADEX NEXUS ORBIT",
+  "short_name": "NEXUS ORBIT",
+  "description": "One living digital workspace across your devices.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
