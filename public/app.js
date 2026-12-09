@@ -656,34 +656,64 @@ async function handleRtcSignal(data) {
     else pendingCandidates.push(data.candidate);
   }
 }
+let outgoingTransferCancelled = false;
+let outgoingTransferActive = false;
 function handleFilePacket(packet) {
   if (typeof packet === "string") {
     let meta;
     try { meta = JSON.parse(packet); } catch { return; }
+    if (meta.type === "file-cancel") {
+      if (incomingFile) {
+        const name = incomingFile.name;
+        incomingFile = null;
+        setTransferStatus("The sender cancelled " + name + ". No partial file was saved.", "warning");
+      }
+      return;
+    }
     if (meta.type === "file-start") {
-      if (!Number.isFinite(meta.size) || meta.size < 0 || meta.size > MAX_FILE_SIZE) {
+      if (!Number.isSafeInteger(meta.size) || meta.size < 0 || meta.size > MAX_FILE_SIZE) {
         setTransferStatus("This file is larger than the 20 MB limit for this version.", "error");
         incomingFile = null; return;
       }
-      incomingFile = { name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream"), chunks: [], received: 0 };
-      setTransferStatus("Receiving " + incomingFile.name + "…");
+      if (incomingFile) {
+        setTransferStatus("A previous transfer was replaced by a new transfer.", "warning");
+        incomingFile = null;
+      }
+      incomingFile = { name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream").slice(0, 100), chunks: [], received: 0 };
+      setTransferStatus("Receiving " + incomingFile.name + "… 0%");
     } else if (meta.type === "file-end" && incomingFile) {
-      const file = new Blob(incomingFile.chunks, { type: incomingFile.mime });
+      const transfer = incomingFile;
+      incomingFile = null;
+      if (transfer.received !== transfer.size) {
+        setTransferStatus("Transfer incomplete (" + transfer.received + " of " + transfer.size + " bytes). The file was discarded.", "error");
+        return;
+      }
+      const file = new Blob(transfer.chunks, { type: transfer.mime });
+      if (file.size !== transfer.size) {
+        setTransferStatus("File verification failed. The incomplete file was discarded.", "error");
+        return;
+      }
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
-      link.href = url; link.download = incomingFile.name; link.textContent = "Download received file: " + incomingFile.name;
+      link.href = url; link.download = transfer.name; link.textContent = "Download received file: " + transfer.name;
       link.className = "received-file-link";
+      link.addEventListener("click", () => setTimeout(() => URL.revokeObjectURL(url), 60000), { once: true });
       $("#receivedFiles").prepend(link);
-      setTransferStatus("File received. Use the download link below to save it.", "success");
-      recordActivity("Received file: " + incomingFile.name);
-      notifyUser("BHADEX CONNECT", "A file has arrived: " + incomingFile.name);
-      incomingFile = null;
+      setTransferStatus("File received and size-checked. Use the download link below to save it.", "success");
+      recordActivity("Received file: " + transfer.name);
+      notifyUser("BHADEX CONNECT", "A file has arrived: " + transfer.name);
     }
   } else if (incomingFile) {
+    const bytes = packet && (packet.byteLength || packet.size) || 0;
+    if (!bytes || incomingFile.received + bytes > incomingFile.size) {
+      incomingFile = null;
+      setTransferStatus("Unexpected file data received. Transfer discarded.", "error");
+      return;
+    }
     incomingFile.chunks.push(packet);
-    incomingFile.received += packet.byteLength || packet.size || 0;
+    incomingFile.received += bytes;
     const pct = incomingFile.size ? Math.min(100, Math.round(incomingFile.received / incomingFile.size * 100)) : 100;
-    setTransferStatus("Receiving file… " + pct + "%");
+    setTransferStatus("Receiving " + incomingFile.name + "… " + pct + "%");
   }
 }
 async function sendSelectedFile() {
@@ -691,24 +721,56 @@ async function sendSelectedFile() {
   if (!file) return setTransferStatus("Choose a file first.", "error");
   if (file.size > MAX_FILE_SIZE) return setTransferStatus("Choose a file smaller than 20 MB.", "error");
   if (!dataChannel || dataChannel.readyState !== "open") return setTransferStatus("Pair the devices and wait for the direct connection first.", "error");
-  dataChannel.send(JSON.stringify({ type: "file-start", name: file.name, size: file.size, mime: file.type || "application/octet-stream" }));
-  let offset = 0;
-  while (offset < file.size) {
-    if (dataChannel.bufferedAmount > 1024 * 1024) {
-      await new Promise(resolve => setTimeout(resolve, 60));
-    } else {
-      const chunk = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
-      dataChannel.send(chunk);
-      offset += chunk.byteLength;
-      const pct = Math.round(offset / file.size * 100);
-      setTransferStatus("Sending " + file.name + "… " + pct + "%");
+  if (outgoingTransferActive) return;
+  outgoingTransferCancelled = false;
+  outgoingTransferActive = true;
+  const cancelButton = $("#cancelFileBtn");
+  if (cancelButton) cancelButton.hidden = false;
+  try {
+    dataChannel.send(JSON.stringify({ type: "file-start", name: file.name, size: file.size, mime: file.type || "application/octet-stream" }));
+    let offset = 0;
+    while (offset < file.size) {
+      if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
+      if (dataChannel.bufferedAmount > 1024 * 1024) {
+        await new Promise(resolve => setTimeout(resolve, 60));
+      } else {
+        const chunk = await file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();
+        if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
+        dataChannel.send(chunk);
+        offset += chunk.byteLength;
+        const pct = file.size ? Math.round(offset / file.size * 100) : 100;
+        setTransferStatus("Sending " + file.name + "… " + pct + "%");
+      }
     }
+    if (outgoingTransferCancelled || !dataChannel || dataChannel.readyState !== "open") throw new Error("cancelled");
+    dataChannel.send(JSON.stringify({ type: "file-end" }));
+    setTransferStatus("File sent. The receiving device checks the complete byte count before offering the download.", "success");
+    recordActivity("Sent file: " + file.name);
+    $("#fileInput").value = "";
+  } catch (error) {
+    if (dataChannel && dataChannel.readyState === "open") {
+      try { dataChannel.send(JSON.stringify({ type: "file-cancel" })); } catch {}
+    }
+    setTransferStatus(error.message === "cancelled" ? "File transfer cancelled or connection lost." : "File transfer failed: " + error.message, "error");
+  } finally {
+    outgoingTransferActive = false;
+    outgoingTransferCancelled = false;
+    if (cancelButton) cancelButton.hidden = true;
   }
-  dataChannel.send(JSON.stringify({ type: "file-end" }));
-  setTransferStatus("File sent successfully.", "success");
-  recordActivity("Sent file: " + file.name);
-  $("#fileInput").value = "";
 }
+function cancelOutgoingFileTransfer() {
+  if (!outgoingTransferActive) return;
+  outgoingTransferCancelled = true;
+  setTransferStatus("Cancelling file transfer…");
+}
+const cancelFileButton = document.createElement("button");
+cancelFileButton.type = "button";
+cancelFileButton.id = "cancelFileBtn";
+cancelFileButton.className = "secondary-button";
+cancelFileButton.textContent = "Cancel transfer";
+cancelFileButton.hidden = true;
+cancelFileButton.addEventListener("click", cancelOutgoingFileTransfer);
+$("#sendFileBtn").insertAdjacentElement("afterend", cancelFileButton);
 
 $("#sendFileBtn").addEventListener("click", sendSelectedFile);
 $("#shareScreenBtn").addEventListener("click", () => screenStream ? stopScreenShare() : startScreenShare());
