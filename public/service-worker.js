@@ -1,4 +1,4 @@
-const CACHE_NAME = "bhadex-connect-shell-v21";
+const CACHE_NAME = "bhadex-connect-shell-v22";
 const APP_SHELL = ["/", "/styles.css", "/app.js", "/manifest.webmanifest", "/qrcode.min.js", "/index.html", "/connect.html", "/tools.html", "/offline.html", "/history.html", "/innovations.html", "/future-lab.html", "/next-dimension.html", "/help.html"];
 
 self.addEventListener("install", event => {
