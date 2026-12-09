@@ -369,7 +369,7 @@ $("#remoteWorkspace").addEventListener("click", event => {
 
 function configureDataChannel(channel) {
   channel.binaryType = "arraybuffer";
-  channel.onopen = () => {
+  channel.addEventListener("open", () => {
     setTransferStatus("Direct device connection ready. Choose a file to send.", "success");
     $("#sendFileBtn").disabled = false;
     window.dispatchEvent(new Event("bhadex:channel-open"));
@@ -380,17 +380,17 @@ function configureDataChannel(channel) {
     // each other with simultaneous startup snapshots.
     if (pairingRole === "host" && typeof sendCurrentTaskSnapshot === "function") sendCurrentTaskSnapshot();
     if (pairingRole === "host" && typeof sendCurrentSharedNote === "function") sendCurrentSharedNote();
-  };
-  channel.onclose = () => {
+  });
+  channel.addEventListener("close", () => {
     $("#sendFileBtn").disabled = true;
     const hadIncompleteFile = !!incomingFile;
     if (hadIncompleteFile) setTransferStatus("Connection interrupted. Partial file data is being kept in this tab for a possible resume.", "warning");
     remoteControlAllowed = false;
     updateRemoteControlUI();
     if (!hadIncompleteFile) setTransferStatus("File connection closed.");
-  };
-  channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
-  channel.onmessage = event => {
+  });
+  channel.addEventListener("error", () => setTransferStatus("The file connection encountered an error.", "error"));
+  channel.addEventListener("message", event => {
     if (typeof event.data === "string") {
       let packet;
       try { packet = JSON.parse(event.data); } catch {}
@@ -409,7 +409,7 @@ function configureDataChannel(channel) {
       }
     }
     handleFilePacket(event.data);
-  };
+  });
 }
 
 async function startMediaShare() {
@@ -1601,3 +1601,6 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
 })();
 window.bhadexNexusSendPairMessage = sendPairMessage;
 window.bhadexNexusGetPairingRole = () => pairingRole;
+
+window.bhadexNexusConfigureDataChannel = configureDataChannel;
+window.bhadexNexusSetDataChannel = channel => { dataChannel = channel || null; if (dataChannel?.readyState === "open") { $("#sendFileBtn").disabled = false; setTransferStatus("Connected to selected mesh device. Ready to transfer files.", "success"); updateRemoteControlUI(); } else $("#sendFileBtn").disabled = true; };
