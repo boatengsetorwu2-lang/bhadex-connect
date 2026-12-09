@@ -26,7 +26,12 @@ app.get("/api/rtc-config", (_req, res) => {
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun.cloudflare.com:3478" }
   ];
-  if (process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL) {
+  if (process.env.TURN_URL && process.env.TURN_SHARED_SECRET) {
+    const expiry = Math.floor(Date.now() / 1000) + 3600;
+    const username = expiry + ":" + (process.env.TURN_USERNAME_PREFIX || "bhadex");
+    const credential = crypto.createHmac("sha1", process.env.TURN_SHARED_SECRET).update(username).digest("base64");
+    iceServers.push({ urls: process.env.TURN_URL.split(",").map(value => value.trim()), username, credential });
+  } else if (process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL) {
     iceServers.push({ urls: process.env.TURN_URL.split(",").map(value => value.trim()), username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL });
   }
   res.setHeader("Cache-Control", "no-store");
@@ -71,7 +76,7 @@ app.get("/api/health", (_req, res) => {
     messaging: "available",
     websocket: "available",
     maxGuestDevices: 8,
-    turnConfigured: !!(process.env.TURN_URL && process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL),
+    turnConfigured: !!(process.env.TURN_URL && (process.env.TURN_SHARED_SECRET || (process.env.TURN_USERNAME && process.env.TURN_CREDENTIAL))),
     translationConfigured: !!process.env.TRANSLATION_API_URL,
     uptimeSeconds: Math.floor(process.uptime())
   });
