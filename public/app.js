@@ -25,6 +25,8 @@ let chatPending = new Map();
 let remoteControlAllowed = false;
 let applyIncomingTaskSnapshot = null;
 let sendCurrentTaskSnapshot = null;
+let applyIncomingSharedNote = null;
+let sendCurrentSharedNote = null;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const CHUNK_SIZE = 16 * 1024;
 
@@ -304,6 +306,7 @@ function handleRemoteControlPacket(packet) {
     const addition = String(packet.text || "").slice(0, 300);
     if (!addition) return;
     field.value = (field.value + (field.value ? "\n" : "") + addition).slice(0, 3000);
+    if (typeof sendCurrentSharedNote === "function") sendCurrentSharedNote();
     setRemoteControlStatus("The paired device added text to the shared note.", "success");
   }
   if (packet.type === "remote-pointer" && pairingRole === "host" && remoteControlAllowed) {
@@ -347,6 +350,7 @@ function configureDataChannel(channel) {
     // The host owns the initial checklist snapshot; avoid two peers overwriting
     // each other with simultaneous startup snapshots.
     if (pairingRole === "host" && typeof sendCurrentTaskSnapshot === "function") sendCurrentTaskSnapshot();
+    if (pairingRole === "host" && typeof sendCurrentSharedNote === "function") sendCurrentSharedNote();
   };
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
@@ -367,6 +371,10 @@ function configureDataChannel(channel) {
       try { packet = JSON.parse(event.data); } catch {}
       if (packet && (packet.type === "remote-text" || packet.type === "remote-pointer")) {
         handleRemoteControlPacket(packet);
+        return;
+      }
+      if (packet && packet.type === "shared-note") {
+        if (typeof applyIncomingSharedNote === "function") applyIncomingSharedNote(packet.text);
         return;
       }
       if (packet && packet.type === "shared-tasks") {
@@ -1200,6 +1208,37 @@ if (capabilityButton) capabilityButton.addEventListener("click", runBhadexCapabi
   const byId = id => document.getElementById(id);
   const profileKey = "bhadex-connect-device-profile";
   const tasksKey = "bhadex-connect-tasks";
+  const noteKey = "bhadex-connect-shared-note";
+  const sharedNoteField = byId("sharedWorkspace");
+  const noteStatus = byId("sharedNoteSyncStatus");
+  let sharedNoteText = "";
+  try {
+    sharedNoteText = localStorage.getItem(noteKey) || "";
+    if (sharedNoteField) sharedNoteField.value = sharedNoteText.slice(0, 3000);
+  } catch {}
+  function persistAndBroadcastSharedNote() {
+    if (!sharedNoteField) return;
+    sharedNoteText = sharedNoteField.value.slice(0, 3000);
+    try { localStorage.setItem(noteKey, sharedNoteText); } catch {}
+    if (dataChannel && dataChannel.readyState === "open") {
+      try { dataChannel.send(JSON.stringify({ type: "shared-note", text: sharedNoteText })); } catch {}
+      if (noteStatus) noteStatus.textContent = "Note saved and shared with the paired device.";
+    } else if (noteStatus) {
+      noteStatus.textContent = "Note saved on this device. Pair another device to share it.";
+    }
+  }
+  applyIncomingSharedNote = incoming => {
+    if (typeof incoming !== "string") return;
+    sharedNoteText = incoming.slice(0, 3000);
+    if (sharedNoteField) sharedNoteField.value = sharedNoteText;
+    try { localStorage.setItem(noteKey, sharedNoteText); } catch {}
+    if (noteStatus) noteStatus.textContent = "Received the latest shared note from the paired device.";
+  };
+  sendCurrentSharedNote = () => {
+    if (!dataChannel || dataChannel.readyState !== "open") return;
+    try { dataChannel.send(JSON.stringify({ type: "shared-note", text: sharedNoteText.slice(0, 3000) })); } catch {}
+  };
+  sharedNoteField?.addEventListener("input", persistAndBroadcastSharedNote);
 
   function showRouteStatus() {
     const output = byId("routeStatus");
