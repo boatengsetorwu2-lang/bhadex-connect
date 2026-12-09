@@ -372,7 +372,7 @@ function configureDataChannel(channel) {
     $("#sendFileBtn").disabled = false;
     window.dispatchEvent(new Event("bhadex:channel-open"));
     if (incomingFile) channel.send(JSON.stringify({ type: "file-resume-request", transferId: incomingFile.transferId, received: incomingFile.received }));
-    if (outgoingTransferState) channel.send(JSON.stringify({ type: "file-resume-available", transferId: outgoingTransferState.transferId }));
+    if (outgoingTransferState) channel.send(JSON.stringify({ type: "file-resume-available", transferId: outgoingTransferState.transferId, name: outgoingTransferState.file.name, size: outgoingTransferState.file.size, mime: outgoingTransferState.file.type || "application/octet-stream" }));
     updateRemoteControlUI();
     // The host owns the initial checklist snapshot; avoid two peers overwriting
     // each other with simultaneous startup snapshots.
@@ -710,8 +710,11 @@ function handleFilePacket(packet) {
   if (typeof packet === "string") {
     let meta;
     try { meta = JSON.parse(packet); } catch { return; }
-    if (meta.type === "file-resume-available" && incomingFile && meta.transferId === incomingFile.transferId) {
-      if (dataChannel && dataChannel.readyState === "open") dataChannel.send(JSON.stringify({ type: "file-resume-request", transferId: incomingFile.transferId, received: incomingFile.received }));
+    if (meta.type === "file-resume-available") {
+      if (!incomingFile && Number.isSafeInteger(meta.size) && meta.size >= 0 && meta.size <= MAX_FILE_SIZE) {
+        incomingFile = { transferId: String(meta.transferId || ""), name: String(meta.name || "shared-file").slice(0, 180), size: meta.size, mime: String(meta.mime || "application/octet-stream").slice(0, 100), chunks: [], received: 0 };
+      }
+      if (incomingFile && meta.transferId === incomingFile.transferId && dataChannel && dataChannel.readyState === "open") dataChannel.send(JSON.stringify({ type: "file-resume-request", transferId: incomingFile.transferId, received: incomingFile.received }));
       return;
     }
     if (meta.type === "file-resume-request") {
