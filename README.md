@@ -7,7 +7,7 @@ Browser-first phone-to-PC connection platform.
 - Express server and health endpoint at `/api/health`
 - WebSocket pairing endpoint at `/signal`
 - Six-digit pairing codes that expire after five minutes
-- One guest device per pairing room
+- Up to eight individually approved guest devices per pairing room
 - Host approval or rejection before a session is marked paired
 - WebRTC peer connection with STUN-assisted ICE negotiation
 - Direct browser-to-browser data channel for file transfer
@@ -41,7 +41,7 @@ Use a Node.js hosting service that supports persistent WebSocket connections. In
 ## Important limitations
 - Pairing still requires both devices to reach the signaling server over the internet.
 - File bytes travel peer-to-peer through WebRTC when the network path permits; the app server relays connection setup messages, not the file contents.
-- STUN-only connectivity is not guaranteed on every mobile carrier, Wi-Fi, firewall, or NAT. A production TURN relay may be needed for difficult networks and has hosting/bandwidth costs.
+- STUN-only connectivity is not guaranteed on every mobile carrier, Wi-Fi, firewall, or NAT. Optional TURN relay settings are documented below; TURN has hosting/bandwidth costs.
 - The current file transfer limit is 20 MB. Both browser tabs should remain open until transfer completes.
 - Pairing rooms are held in server memory and are designed for a single running server instance; multiple replicas would need shared room storage/pub-sub.
 - Same-Wi-Fi and phone-hotspot offline pairing are not implemented yet.
@@ -68,7 +68,7 @@ Do not describe a feature as operational until it has been tested on the target 
 
 ## Stage 6 — live camera and microphone sharing
 
-- The device that created the pairing code can share its camera and microphone to the approved peer.
+- Each approved mesh device can explicitly share its camera and microphone with other approved peers.
 - The receiving browser displays the incoming camera video and plays audio when permitted by its browser.
 - Camera and microphone access requires explicit browser permission and a secure HTTPS context.
 - The host can stop sharing from the dashboard; browser permission indicators remain available.
