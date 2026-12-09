@@ -209,9 +209,9 @@ BHADEX CONNECT now presents each major tool as its own focused workspace screen:
 - The app exposes `/api/rtc-config` and uses the bundled STUN servers by default.
 - For restrictive mobile/carrier networks, configure a TURN service in the Render service's Environment:
   - `TURN_URL` — TURN URI, or comma-separated TURN URIs.
-  - `TURN_USERNAME` — TURN username.
-  - `TURN_CREDENTIAL` — TURN credential.
-- Use credentials from a TURN provider. TURN relays may incur bandwidth charges. Do not publish credentials in the repository.
+  - Prefer `TURN_SHARED_SECRET` with optional `TURN_USERNAME_PREFIX`; the server generates one-hour TURN credentials for the browser.
+  - Static `TURN_USERNAME` and `TURN_CREDENTIAL` are supported only as a fallback.
+- Prefer time-limited/shared-secret credentials. Static TURN credentials are delivered to browsers by design and must be provider-restricted and rotated. TURN relays may incur bandwidth charges. Never commit credentials to the repository.
 
 ### Translation configuration
 - The in-site Text Translator uses the MyMemory public translation service by default. Text entered is sent to that third party; avoid submitting passwords or confidential information.
