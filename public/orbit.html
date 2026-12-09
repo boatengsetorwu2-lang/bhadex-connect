@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b14">
+<meta name="description" content="BHADEX NEXUS ORBIT — one living workspace across your devices.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/orbit.css">
+<title>NEXUS ORBIT | BHADEX</title>
+</head>
+<body>
+<header class="orbit-top">
+  <a class="orbit-brand" href="/index.html"><span class="brand-mark">B</span><span>BHADEX <small>NEXUS</small></span></a>
+  <nav><a href="/index.html">Overview</a><a href="/connect.html">Connect</a><a class="active" href="/orbit.html">ORBIT</a><a href="/tools.html">Tools</a></nav>
+  <div class="orbit-state"><i id="netDot"></i><span id="netText">Checking network</span></div>
+</header>
+<main class="orbit-wrap">
+  <section class="orbit-hero">
+    <div><div class="eyebrow">THE LIVING DIGITAL WORKSPACE</div><h1>Your devices.<br><em>One universe.</em></h1><p>Bring your browser workspaces together. Save a session, assign device roles, move selected context through approved connections, and keep local tools available offline.</p>
+      <div class="hero-actions"><button class="primary" id="saveHero">Save Living Session</button><button class="secondary" id="refreshOrbit">Refresh Orbit</button></div>
+    </div>
+    <div class="universe" id="universe" aria-label="Device constellation">
+      <div class="ring ring-a"></div><div class="ring ring-b"></div><div class="sun">N</div>
+      <div class="planet planet-self"><b>THIS DEVICE</b><small id="selfRoleLabel">Workspace</small></div>
+      <div class="planet planet-peer"><b>PEER DEVICES</b><small id="peerCount">Waiting for link</small></div>
+      <div class="orbit-caption">NEXUS ORBIT · LIVE MAP</div>
+    </div>
+  </section>
+  <section class="stat-row">
+    <article><small>NETWORK</small><b id="networkValue">Checking…</b></article>
+    <article><small>APPROVED PEERS</small><b id="peerValue">0</b></article>
+    <article><small>SAVED SESSIONS</small><b id="sessionValue">0</b></article>
+    <article><small>PORTAL ITEMS</small><b id="portalValue">0</b></article>
+  </section>
+  <section class="orbit-grid">
+    <article class="panel wide">
+      <div class="panel-head"><div><div class="eyebrow">01 · DEVICE FUSION</div><h2>Give this device a role</h2><p>Roles are labels and workflow hints. They do not grant access to device hardware.</p></div><span class="pill">LOCAL DEVICE</span></div>
+      <div class="role-row"><label for="deviceName">Device name</label><input id="deviceName" maxlength="32" placeholder="e.g. My phone"></div>
+      <div class="role-row"><label for="deviceRole">Assigned role</label><select id="deviceRole"><option>Workspace</option><option>Camera station</option><option>Microphone station</option><option>Display</option><option>Control surface</option><option>File station</option><option>Travel device</option></select><button class="secondary" id="saveRole">Save role</button></div>
+      <div class="device-map" id="deviceMap"><div class="map-node self-node"><span>YOU</span><b id="mapSelfName">This device</b><small id="mapSelfRole">Workspace</small></div><div class="map-link">↔</div><div class="map-node"><span>NETWORK</span><b id="mapPeerName">No peer detected</b><small id="mapPeerRole">Connect from the main workspace</small></div></div>
+      <p class="hint" id="peerHint">To connect devices, open the main workspace on another tab, pair and approve devices there, then return here. ORBIT communicates with that approved workspace tab.</p>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">02 · LIVING SESSIONS</div><h2>Save your moment</h2><p>Save this ORBIT workspace locally and restore it later.</p></div></div>
+      <input id="sessionName" maxlength="48" placeholder="Name this session">
+      <textarea id="sessionNote" rows="3" maxlength="3000" placeholder="What are you working on?"></textarea>
+      <div class="button-row"><button class="primary" id="saveSession">Save session</button><button class="secondary" id="restoreSession">Restore selected</button></div>
+      <select id="sessionList" aria-label="Saved sessions"></select><button class="text-btn" id="deleteSession">Delete selected session</button>
+      <div id="sessionStatus" class="status" role="status">Sessions are stored on this device.</div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">03 · DIGITAL PORTAL</div><h2>Drop something into Orbit</h2><p>Keep notes and links in a local drop-zone or send them to approved devices.</p></div></div>
+      <input id="portalTitle" maxlength="60" placeholder="Portal item title">
+      <textarea id="portalContent" rows="3" maxlength="2000" placeholder="Write a note or paste a link"></textarea>
+      <div class="button-row"><button class="primary" id="addPortal">Add item</button><button class="secondary" id="syncPortal">Send to approved devices</button></div>
+      <ul class="portal-list" id="portalList"></ul>
+      <div id="portalStatus" class="status" role="status">Nothing leaves this browser unless you choose to send it.</div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">04 · DEVICE BRAIN</div><h2>Capability check</h2><p>Checks browser features only; it does not inspect private files or settings.</p></div></div>
+      <button class="primary" id="runBrain">Analyze this browser</button><ul class="check-list" id="brainResults"><li>Run the check to see available capabilities.</li></ul>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">05 · HOLOSPACE</div><h2>Arrange your workspace</h2><p>Drag these panels to arrange your local board. Layout is saved on this device.</p></div></div>
+      <div class="holospace" id="holospace"><div class="holo-card" data-holo="sessions">SESSION CONTROL</div><div class="holo-card" data-holo="portal">PORTAL DROP-ZONE</div><div class="holo-card" data-holo="brain">DEVICE BRAIN</div></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">06 · TELEPORT</div><h2>Move workspace context</h2><p>Export a package and import it on another device, or send it over an approved NEXUS connection.</p></div></div>
+      <div class="button-row"><button class="primary" id="exportWorkspace">Export workspace</button><label class="file-button">Import workspace<input id="importWorkspace" type="file" accept="application/json"></label></div>
+      <div class="button-row"><button class="secondary" id="sendSession">Send selected session</button><button class="secondary" id="requestPeers">Check connected devices</button></div>
+      <div class="status" id="teleportStatus" role="status">Import/export works offline. Peer sending needs an approved connected device.</div>
+      <div class="inbox"><b>Incoming workspace packages</b><ul id="incomingList"><li>No incoming packages.</li></ul></div>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">07 · OFFLINE WORLD</div><h2>Keep working offline</h2><p>Sessions, roles, layouts and portal items remain available in this browser without internet.</p></div></div>
+      <div class="offline-card"><span class="offline-symbol">◉</span><div><b id="offlineTitle">Local storage ready</b><small id="offlineDescription">Your saved ORBIT data is stored on this device.</small></div></div>
+      <button class="secondary" id="checkOffline">Check offline readiness</button>
+      <p class="hint">Cross-device live sync requires an active approved connection. If the internet drops, the local ORBIT workspace still works; queued peer updates are not guaranteed until you send them again.</p>
+    </article>
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">08 · MISSION CONTROL</div><h2>Run a small workflow</h2><p>Combine local actions without silently activating camera or microphone permissions.</p></div></div>
+      <label class="check-option"><input type="checkbox" id="missionSave" checked> Save a session first</label>
+      <label class="check-option"><input type="checkbox" id="missionPortal"> Add a portal note</label>
+      <label class="check-option"><input type="checkbox" id="missionExport"> Export a workspace package</label>
+      <button class="primary" id="runMission">Run workflow</button><div id="missionStatus" class="status" role="status">Choose the actions to run.</div>
+    </article>
+  </section>
+  <footer><span>BHADEX NEXUS ORBIT</span><span>Local-first · Permission-based · Cross-platform</span><a href="/help.html">How NEXUS works</a></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/orbit.js"></script>
+</body></html>

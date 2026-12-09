@@ -1,5 +1,5 @@
-const CACHE_NAME = "bhadex-nexus-mesh-v2";
-const APP_SHELL = ["/", "/styles.css", "/app.js", "/feature-studio.js", "/mesh-client.js", "/manifest.webmanifest", "/qrcode.min.js", "/index.html", "/connect.html", "/tools.html", "/offline.html", "/history.html", "/innovations.html", "/future-lab.html", "/next-dimension.html", "/help.html"];
+const CACHE_NAME = "bhadex-nexus-orbit-v3";
+const APP_SHELL = ["/", "/styles.css", "/app.js", "/feature-studio.js", "/mesh-client.js", "/manifest.webmanifest", "/qrcode.min.js", "/index.html", "/connect.html", "/tools.html", "/offline.html", "/history.html", "/innovations.html", "/future-lab.html", "/next-dimension.html", "/help.html", "/orbit.html", "/orbit.css", "/orbit.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));

@@ -223,3 +223,29 @@ BHADEX CONNECT now presents each major tool as its own focused workspace screen:
 - HTTPS and a host that supports persistent WebSockets are required.
 - TURN is optional but recommended for broad network compatibility.
 - Carrier-call interception, unrestricted operating-system control, and background camera access are not web-platform capabilities and are not included.
+
+
+## BHADEX NEXUS ORBIT — Living digital workspace
+
+ORBIT is a separate, browser-first workspace built around local-first sessions and explicitly approved device links.
+
+### Included
+- Device Fusion: save a device label and role locally (Workspace, Camera station, Display, Control surface, File station and more).
+- Living Sessions: save, restore and delete named workspace context (notes, role, portal contents and layout) on the current browser.
+- Digital Portal: keep notes and links locally, then explicitly send portal contents to approved mesh peers.
+- Device Brain: inspect browser API availability without scanning private files or device settings.
+- Holospace: drag local workspace cards and persist their layout.
+- Teleport: export/import a JSON workspace package; selected sessions can also be sent to approved peers and arrive in a review inbox before import.
+- Offline World: the local workspace remains usable offline after its page has been cached by the service worker.
+- Mission Control: run selected local actions without silently activating camera or microphone permissions.
+- Cross-tab bridge: ORBIT communicates with the main NEXUS workspace tab through BroadcastChannel; approved WebRTC peers carry explicit portal/session messages.
+
+### Use
+Open `/orbit.html`. For live peer transfer, keep the main NEXUS workspace open in another tab, pair and approve the devices there, then return to ORBIT and use its send controls. Incoming workspace packages require an explicit import action.
+
+### Boundaries
+- Device roles are labels and recommendations, not hardware access grants.
+- Saved sessions and layouts are local to the browser until exported or deliberately sent.
+- Offline mode preserves local work; it does not guarantee queued peer delivery.
+- Browser camera, microphone and screen sharing still require fresh user action and permission.
+- Cross-device operation requires an active approved connection and supported browser APIs. Test on the target phone and PC browsers.

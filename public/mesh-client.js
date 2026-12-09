@@ -26,7 +26,7 @@ async function makePeer(id,remoteRole){
  renderPeers();
  if(String(localId)<String(id)){try{await pc.setLocalDescription();sendSignal(id,{description:pc.localDescription});}catch(err){status("Could not start peer link: "+err.message);}}
 }
-function configureMeshChannel(id,channel){const p=peers.get(id);if(p)p.channel=channel;window.bhadexNexusConfigureDataChannel?.(channel);channel.onopen=()=>{status("Mesh link ready with "+id.slice(0,5)+".");renderPeers();updatePeerTarget();};channel.onmessage=e=>{let p;try{p=JSON.parse(e.data);}catch{return;}if(p.type==="mesh-chat"){const l=$("meshChatLog");if(l){const li=document.createElement("li");li.textContent=id.slice(0,5)+": "+String(p.text||"").slice(0,1000);l.append(li);}}};}
+function configureMeshChannel(id,channel){const p=peers.get(id);if(p)p.channel=channel;window.bhadexNexusConfigureDataChannel?.(channel);channel.onopen=()=>{status("Mesh link ready with "+id.slice(0,5)+".");renderPeers();updatePeerTarget();};channel.onmessage=e=>{let p;try{p=JSON.parse(e.data);}catch{return;}if(p.type==="mesh-chat"){const l=$("meshChatLog");if(l){const li=document.createElement("li");li.textContent=id.slice(0,5)+": "+String(p.text||"").slice(0,1000);l.append(li);}}else if(p.type==="studio-sync"){window.dispatchEvent(new CustomEvent("bhadex:studio-sync",{detail:p.payload||{},bubbles:false}));}};}
 async function receiveSignal(from,data){let p=peers.get(from);if(!p){await makePeer(from,from==="host"?"host":"guest");p=peers.get(from);}const pc=p.pc;if(data.description){const offer=data.description.type==="offer";const collision=offer&&(p.makingOffer||pc.signalingState!=="stable");p.ignoreOffer=!p.polite&&collision;if(p.ignoreOffer)return;if(collision&&p.polite)await pc.setLocalDescription({type:"rollback"});await pc.setRemoteDescription(data.description);for(const candidate of p.pendingCandidates.splice(0))await pc.addIceCandidate(candidate);if(offer){await pc.setLocalDescription();sendSignal(from,{description:pc.localDescription});}}else if(data.candidate){if(pc.remoteDescription){try{await pc.addIceCandidate(data.candidate);}catch(e){if(!p.ignoreOffer)throw e;}}else p.pendingCandidates.push(data.candidate);}}
 function setCallStatus(message){const el=$("voiceCallStatus");if(el)el.textContent=message;}
 async function startMeshVoiceCall(sendInvite){
@@ -44,6 +44,8 @@ async function stopMeshVoiceCall(notify=true){
  const button=$("voiceCallToggle");if(button)button.textContent="Start website voice call";
  setCallStatus("Your website microphone is off.");
 }
+window.bhadexNexusGetMeshStatus=()=>Array.from(peers.entries()).filter(([,p])=>p.channel?.readyState==="open").map(([id,p])=>({id,name:p.role==="host"?"Main computer":"Device "+id.slice(0,5),role:p.role||"Peer"}));
+window.bhadexNexusBroadcastStudio=(payload)=>{let sent=0;for(const p of peers.values()){if(p.channel?.readyState==="open"){try{p.channel.send(JSON.stringify({type:"studio-sync",payload}));sent++;}catch{}}}return sent;};
 window.bhadexNexusToggleMeshCall=()=>{if(voiceStream)stopMeshVoiceCall(true).catch(e=>status(e.message));else startMeshVoiceCall(true).catch(e=>setCallStatus(e.message));};
 window.bhadexNexusAcceptMeshCall=()=>startMeshVoiceCall(false).catch(e=>setCallStatus(e.message));
 window.addEventListener("bhadex:voice-call-end",()=>setCallStatus("A connected device ended its microphone stream."));

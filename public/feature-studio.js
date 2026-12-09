@@ -6,6 +6,8 @@ let state=base; try{state={...base,...JSON.parse(localStorage.getItem(key)||"nul
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{say("Storage unavailable or full. Export your workspace.");}};
 const say=m=>{if($("studioStatus"))$("studioStatus").textContent=m;};
 const send=p=>{try{if(typeof dataChannel!=="undefined"&&dataChannel?.readyState==="open"){dataChannel.send(JSON.stringify({type:"studio-sync",payload:p}));return true;}}catch{}return false;};
+const orbitBridge=typeof BroadcastChannel!=="undefined"?new BroadcastChannel("bhadex-nexus-orbit-bridge"):null;
+if(orbitBridge){orbitBridge.onmessage=e=>{const d=e.data||{};if(d.type==="status-request"){orbitBridge.postMessage({type:"status",peers:window.bhadexNexusGetMeshStatus?.()||[]});}else if(d.type==="send"){const count=window.bhadexNexusBroadcastStudio?window.bhadexNexusBroadcastStudio(d.payload||{}):(send(d.payload||{})?1:0);orbitBridge.postMessage({type:"sent",count});}};window.addEventListener("bhadex:studio-sync",e=>orbitBridge.postMessage({type:"received",payload:e.detail||{},from:"approved device"}));}
 function build(){
 const root=document.createElement("section");root.className="section studio-section";root.id="featureStudio";
 root.innerHTML=`
