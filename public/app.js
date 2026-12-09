@@ -1212,6 +1212,44 @@ function runBhadexCapabilityCheck() {
     list.append(item);
   });
   summary.append(heading, list);
+  const report = [
+    "BHADEX CONNECT — DEVICE COMPATIBILITY REPORT",
+    "Checked: " + new Date().toLocaleString(),
+    "Browser: " + navigator.userAgent,
+    "Network: " + (navigator.onLine ? "Online" : "Offline"),
+    "Detected: " + supported + " of " + checks.length,
+    "",
+    ...checks.map(([name, available]) => (available ? "[AVAILABLE] " : "[NOT DETECTED] ") + name)
+  ].join("\\n");
+  const actions = document.createElement("div");
+  actions.className = "capability-report-actions";
+  const copyButton = document.createElement("button");
+  copyButton.type = "button";
+  copyButton.className = "secondary-btn";
+  copyButton.textContent = "Copy report";
+  copyButton.addEventListener("click", async () => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard access is unavailable in this browser.");
+      await navigator.clipboard.writeText(report);
+      copyButton.textContent = "Copied";
+    } catch {
+      copyButton.textContent = "Copy unavailable";
+    }
+  });
+  const downloadButton = document.createElement("button");
+  downloadButton.type = "button";
+  downloadButton.className = "secondary-btn";
+  downloadButton.textContent = "Download report";
+  downloadButton.addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([report], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bhadex-device-report.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  actions.append(copyButton, downloadButton);
+  summary.append(actions);
   recordActivity("Checked browser compatibility: " + supported + "/" + checks.length + " capabilities");
 }
 const capabilityButton = $("#runCapabilityCheck");
