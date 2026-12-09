@@ -14,20 +14,20 @@ async function makePeer(id,remoteRole){
  if(!id||id===localId||peers.has(id))return;
  const pc=new RTCPeerConnection(await fetch("/api/rtc-config",{cache:"no-store"}).then(r=>r.ok?r.json():{iceServers:[{urls:"stun:stun.l.google.com:19302"}]}).then(x=>({iceServers:x.iceServers||[]})));
  const audioTransceiver=pc.addTransceiver("audio",{direction:"recvonly"});
- const entry={pc,role:remoteRole,stream:new MediaStream(),audioTransceiver, makingOffer:false,ignoreOffer:false,polite:String(localId)>String(id)};
+ const entry={pc,role:remoteRole,stream:new MediaStream(),audioTransceiver,pendingCandidates:[],makingOffer:false,ignoreOffer:false,polite:String(localId)>String(id)};
  peers.set(id,entry);
  pc.onicecandidate=e=>{if(e.candidate)sendSignal(id,{candidate:e.candidate});};
  pc.onconnectionstatechange=()=>{renderPeers();if(["failed","closed"].includes(pc.connectionState))removePeer(id);};
  pc.ontrack=e=>{const stream=e.streams[0]||entry.stream;if(!e.streams[0]&&!entry.stream.getTracks().some(t=>t.id===e.track.id))entry.stream.addTrack(e.track);if(e.track.kind==="audio")addRemoteAudio(id,stream);else addVideo(id,stream,remoteRole==="host"?"Main computer camera":"Device "+id.slice(0,5));};
  pc.ondatachannel=e=>configureMeshChannel(id,e.channel);
- pc.onnegotiationneeded=async()=>{try{entry.makingOffer=true;await pc.setLocalDescription();sendSignal(id,{description:pc.localDescription});}catch(err){status("Peer negotiation issue: "+err.message);}finally{entry.makingOffer=false;}};
+ pc.onnegotiationneeded=async()=>{if(pc.signalingState!=="stable")return;try{entry.makingOffer=true;await pc.setLocalDescription();sendSignal(id,{description:pc.localDescription});}catch(err){status("Peer negotiation issue: "+err.message);}finally{entry.makingOffer=false;}};
  if(String(localId)<String(id)){const dc=pc.createDataChannel("nexus-mesh-chat",{ordered:true});configureMeshChannel(id,dc);}
  if(localStream)for(const track of localStream.getTracks())pc.addTrack(track,localStream);
  renderPeers();
  if(String(localId)<String(id)){try{await pc.setLocalDescription();sendSignal(id,{description:pc.localDescription});}catch(err){status("Could not start peer link: "+err.message);}}
 }
 function configureMeshChannel(id,channel){const p=peers.get(id);if(p)p.channel=channel;window.bhadexNexusConfigureDataChannel?.(channel);channel.onopen=()=>{status("Mesh link ready with "+id.slice(0,5)+".");renderPeers();updatePeerTarget();};channel.onmessage=e=>{let p;try{p=JSON.parse(e.data);}catch{return;}if(p.type==="mesh-chat"){const l=$("meshChatLog");if(l){const li=document.createElement("li");li.textContent=id.slice(0,5)+": "+String(p.text||"").slice(0,1000);l.append(li);}}};}
-async function receiveSignal(from,data){let p=peers.get(from);if(!p){await makePeer(from,from==="host"?"host":"guest");p=peers.get(from);}const pc=p.pc;if(data.description){const offer=data.description.type==="offer";const collision=offer&&(p.makingOffer||pc.signalingState!=="stable");p.ignoreOffer=!p.polite&&collision;if(p.ignoreOffer)return;if(collision&&p.polite)await pc.setLocalDescription({type:"rollback"});await pc.setRemoteDescription(data.description);if(offer){await pc.setLocalDescription();sendSignal(from,{description:pc.localDescription});}}else if(data.candidate){try{await pc.addIceCandidate(data.candidate);}catch(e){if(!p.ignoreOffer)throw e;}}}
+async function receiveSignal(from,data){let p=peers.get(from);if(!p){await makePeer(from,from==="host"?"host":"guest");p=peers.get(from);}const pc=p.pc;if(data.description){const offer=data.description.type==="offer";const collision=offer&&(p.makingOffer||pc.signalingState!=="stable");p.ignoreOffer=!p.polite&&collision;if(p.ignoreOffer)return;if(collision&&p.polite)await pc.setLocalDescription({type:"rollback"});await pc.setRemoteDescription(data.description);for(const candidate of p.pendingCandidates.splice(0))await pc.addIceCandidate(candidate);if(offer){await pc.setLocalDescription();sendSignal(from,{description:pc.localDescription});}}else if(data.candidate){if(pc.remoteDescription){try{await pc.addIceCandidate(data.candidate);}catch(e){if(!p.ignoreOffer)throw e;}}else p.pendingCandidates.push(data.candidate);}}
 function setCallStatus(message){const el=$("voiceCallStatus");if(el)el.textContent=message;}
 async function startMeshVoiceCall(sendInvite){
  if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone access is not supported in this browser.");
