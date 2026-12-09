@@ -78,7 +78,7 @@ wss.on("connection", (ws) => {
     if (msg.type === "join") {
       const code = String(msg.code || "").replace(/\D/g, "").slice(0, 6);
       const room = rooms.get(code);
-      if (!room || room.guest || room.host.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "That code is invalid, expired, or already in use." });
+      if (!room || room.guests.size >= 8 || room.host.readyState !== WebSocket.OPEN) return send(ws, { type: "error", message: "That code is invalid, expired, or already in use." });
       if (room.host === ws) return send(ws, { type: "error", message: "You cannot join your own code." });
       const peerId = crypto.randomBytes(8).toString("hex");
       const peer = { ws, approved: false, peerId, joinedAt: Date.now() };
