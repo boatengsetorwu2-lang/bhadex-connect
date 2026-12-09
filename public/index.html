@@ -15,7 +15,7 @@
       <a class="brand" href="/" aria-label="BHADEX CONNECT home"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a>
       <div class="nav-label">WORKSPACE</div>
       <nav>
-        <a class="nav-link active" href="/index.html"><span>⌂</span> Overview</a>
+        <a class="nav-link active" href="/index.html" aria-current="page"><span>⌂</span> Overview</a>
         <a class="nav-link" href="/connect.html"><span>⌁</span> Connect devices</a>
         <a class="nav-link" href="/tools.html"><span>▤</span> Device tools</a>
         <a class="nav-link" href="/offline.html"><span>◉</span> Offline connection</a>
@@ -32,13 +32,13 @@
     </aside>
     <main class="main" id="overview">
       <header class="topbar">
-        <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
         <div class="crumb">Workspace <span>/</span> Overview</div>
         <div class="top-actions"><span class="network-pill"><i></i><span id="networkStatus">Checking connection</span></span><button class="icon-btn" id="helpBtn" aria-label="Help">?</button></div>
       </header>
       <div class="page-heading" id="pageHeading" aria-live="polite">
         <div><div class="eyebrow">BHADEX CONNECT WORKSPACE</div><h2 id="pageTitle">Overview</h2><p id="pageDescription">Your connected-device workspace.</p></div>
-        <span class="page-counter" id="pageCounter">01 / 09</span>
+        <span class="page-counter" id="pageCounter">${count}</span>
       </div>
       <section class="welcome">
         <div><div class="eyebrow">YOUR DEVICES, WORKING TOGETHER</div><h1>One platform.<br><em>Two devices.</em></h1><p>Connect your phone and computer to share, communicate and work across screens.</p><div class="welcome-actions"><a class="primary-btn" href="#connect">＋ Connect a device</a><a class="secondary-btn" href="#help">How it works</a></div></div>
