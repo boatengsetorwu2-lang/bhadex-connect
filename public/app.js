@@ -131,7 +131,7 @@ function setChatEnabled(enabled) {
 function formatChatTime(timestamp) {
   return new Date(timestamp || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
-function appendChatMessage(message, mine, sentAt, sender) {
+function appendChatMessage(message, mine, sentAt, sender, save = true) {
   const list = $("#chatMessages");
   const bubble = document.createElement("article");
   bubble.className = "chat-bubble " + (mine ? "mine" : "theirs");
@@ -145,6 +145,14 @@ function appendChatMessage(message, mine, sentAt, sender) {
   bubble.append(who, body, meta);
   list.appendChild(bubble);
   list.scrollTop = list.scrollHeight;
+  if (save) {
+    try {
+      const history = JSON.parse(localStorage.getItem("bhadex-connect-chat-history") || "[]");
+      const safeHistory = Array.isArray(history) ? history : [];
+      safeHistory.push({ text: String(message || "").slice(0, 1000), mine: !!mine, sentAt: Number(sentAt) || Date.now(), sender: String(sender || "").slice(0, 20) });
+      localStorage.setItem("bhadex-connect-chat-history", JSON.stringify(safeHistory.slice(-100)));
+    } catch {}
+  }
   return bubble;
 }
 function sendChatMessage(event) {
@@ -164,9 +172,16 @@ function sendChatMessage(event) {
   input.value = "";
   setChatStatus("Sending message…");
 }
+try {
+  const savedChat = JSON.parse(localStorage.getItem("bhadex-connect-chat-history") || "[]");
+  if (Array.isArray(savedChat)) savedChat.slice(-100).forEach(item => {
+    if (item && typeof item.text === "string") appendChatMessage(item.text.slice(0, 1000), !!item.mine, Number(item.sentAt) || Date.now(), item.sender, false);
+  });
+} catch {}
 $("#chatForm").addEventListener("submit", sendChatMessage);
 $("#clearChatBtn").addEventListener("click", () => {
   $("#chatMessages").replaceChildren();
+  try { localStorage.removeItem("bhadex-connect-chat-history"); } catch {}
   chatPending.clear();
   setChatStatus("Messages cleared from this browser.");
 });
