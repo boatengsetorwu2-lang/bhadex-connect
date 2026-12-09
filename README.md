@@ -188,3 +188,40 @@ Each route is a separate HTML page and browser URL, not just an anchor scroll on
 ## Separate workspace pages and transitions
 
 BHADEX CONNECT now presents each major tool as its own focused workspace screen: Overview, Connect Devices, File Transfer, Screen Mirroring, Messages, Live Camera, Remote Workspace, Offline Connection, Activity History, Innovations, Future Lab, Next Dimension and How It Works. The left navigation switches views with a short transition, updates the URL hash, supports browser Back/Forward, and closes the mobile sidebar after selection. The views remain inside one browser app so an active peer connection is not intentionally discarded just because the user changes screens.
+
+## BHADEX NEXUS — multi-device and reliability upgrade
+
+### Multi-device mesh
+- A pairing room accepts up to eight additional guest devices.
+- Each device request is individually approved or rejected by the host.
+- Approved devices establish peer-to-peer WebRTC links in a full mesh for text and camera streams.
+- The camera wall displays each approved device that explicitly starts camera sharing.
+- Camera/microphone access remains user-initiated and can be stopped by the device owner.
+- Full-mesh bandwidth grows with the number of devices; use a small group for reliable video.
+
+### Resumable file transfers
+- Transfers can resume from the receiver's last acknowledged byte position after a temporary peer-channel interruption.
+- Both browser tabs must remain open, and the sender must keep the original selected File available.
+- Partial data is held in the receiving tab's memory; reloading either tab loses the partial transfer state.
+- The 20 MB per-file limit remains. This is session-resume, not durable background or cross-restart resume.
+
+### TURN relay configuration
+- The app exposes `/api/rtc-config` and uses the bundled STUN servers by default.
+- For restrictive mobile/carrier networks, configure a TURN service in the Render service's Environment:
+  - `TURN_URL` — TURN URI, or comma-separated TURN URIs.
+  - `TURN_USERNAME` — TURN username.
+  - `TURN_CREDENTIAL` — TURN credential.
+- Use credentials from a TURN provider. TURN relays may incur bandwidth charges. Do not publish credentials in the repository.
+
+### Translation configuration
+- The `/api/translate` endpoint supports a LibreTranslate-compatible `/translate` API.
+- Configure `TRANSLATION_API_URL` in Render (base URL, without the `/translate` path).
+- Configure `TRANSLATION_API_KEY` if the provider requires it.
+- Language availability depends on the chosen provider/model; Akan/Twi may not be supported by every provider.
+- The UI returns a clear setup message until the provider is configured. Do not treat translation as available before a successful live test.
+
+### Hosting and operational notes
+- Pairing rooms remain in server memory. This implementation expects one running Node server instance; horizontal replicas require shared room state and pub/sub.
+- HTTPS and a host that supports persistent WebSockets are required.
+- TURN is optional but recommended for broad network compatibility.
+- Carrier-call interception, unrestricted operating-system control, and background camera access are not web-platform capabilities and are not included.
