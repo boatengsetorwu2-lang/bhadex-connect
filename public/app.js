@@ -348,14 +348,15 @@ function configureDataChannel(channel) {
   };
   channel.onclose = () => {
     $("#sendFileBtn").disabled = true;
-    if (incomingFile) {
+    const hadIncompleteFile = !!incomingFile;
+    if (hadIncompleteFile) {
       incomingFile = null;
       setTransferStatus("Connection closed before the file finished. Partial data was discarded.", "error");
     }
     if (outgoingTransferActive) outgoingTransferCancelled = true;
     remoteControlAllowed = false;
     updateRemoteControlUI();
-    if (!incomingFile) setTransferStatus("File connection closed.");
+    if (!hadIncompleteFile) setTransferStatus("File connection closed.");
   };
   channel.onerror = () => setTransferStatus("The file connection encountered an error.", "error");
   channel.onmessage = event => {
@@ -778,7 +779,7 @@ function cancelOutgoingFileTransfer() {
 const cancelFileButton = document.createElement("button");
 cancelFileButton.type = "button";
 cancelFileButton.id = "cancelFileBtn";
-cancelFileButton.className = "secondary-button";
+cancelFileButton.className = "secondary-btn";
 cancelFileButton.textContent = "Cancel transfer";
 cancelFileButton.hidden = true;
 cancelFileButton.addEventListener("click", cancelOutgoingFileTransfer);
