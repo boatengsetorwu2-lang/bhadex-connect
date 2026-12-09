@@ -85,6 +85,7 @@ function handlePairMessage(data) {
     setPairActions("created");
     setPairStatus("On your other device, open this website and enter the code. It expires in 5 minutes.", "success");
   } else if (data.type === "join-request") {
+    modal.hidden = false;
     if (data.peerId && !pendingPairRequests.includes(data.peerId)) pendingPairRequests.push(data.peerId);
     pendingPairRequestId = pendingPairRequests[0] || null;
     setPairActions("request");
