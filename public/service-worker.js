@@ -1,4 +1,4 @@
-const CACHE_NAME = "bhadex-nexus-engine-v5";
+const CACHE_NAME = "bhadex-nexus-unified-v6";
 const APP_SHELL = ["/", "/styles.css", "/app.js", "/feature-studio.js", "/mesh-client.js", "/manifest.webmanifest", "/qrcode.min.js", "/index.html", "/connect.html", "/tools.html", "/offline.html", "/history.html", "/innovations.html", "/future-lab.html", "/next-dimension.html", "/help.html", "/orbit.html", "/orbit.css", "/orbit.js", "/connection-options.css", "/connection-options.js", "/nexus-engine.html", "/nexus-engine.css", "/nexus-engine.js"];
 
 self.addEventListener("install", event => {

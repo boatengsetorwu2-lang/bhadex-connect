@@ -7,7 +7,7 @@ const caps={audio:!!(window.AudioContext||window.webkitAudioContext),mic:!!(navi
 $("engineNetwork").textContent=secure?"Secure browser context":"HTTPS recommended";
 $("supportedCount").textContent=Object.values(caps).filter(Boolean).length;
 $("year").textContent=new Date().getFullYear();
-const menu=$("menuBtn"),sidebar=$("sidebar");if(menu&&sidebar)menu.addEventListener("click",()=>{const open=sidebar.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
+
 let audioCtx;
 async function context(){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Web Audio is not supported in this browser.");audioCtx=audioCtx||new C();if(audioCtx.state==="suspended")await audioCtx.resume();return audioCtx;}
 $("echoPlay").addEventListener("click",async()=>{try{const c=await context();const seq=[660,880,740,990];seq.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.22;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.18);});status("echoStatus","Signal played locally. This prototype does not yet decode another device's signal into a pairing session.");}catch(e){status("echoStatus",e.message);}});
