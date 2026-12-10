@@ -257,3 +257,22 @@ Open `/orbit.html`. For live peer transfer, keep the main NEXUS workspace open i
 - **NFC tap-to-pair:** on browsers exposing Web NFC (primarily compatible Android Chromium devices), users can write a temporary six-digit NEXUS pairing code to an NFC tag or read one from a tag. The received code is placed into the normal pairing form for user review. NFC is a code-exchange convenience, not the transport for files, video or chat.
 - **Wired / Ethernet / USB tethering:** connect both devices to the same LAN using Ethernet or enable USB tethering on the phone and connect the computer to that network. Then use Offline Connection's QR or manual WebRTC offer/answer flow. The browser cannot reliably identify which physical network interface is in use. WebUSB/WebSerial are not treated as a generic phone-to-PC data tunnel.
 - These options are feature-detected and clearly disabled or explained where unsupported. HTTPS and user-initiated permission prompts are required where applicable. QR, manual exchange, Wi-Fi, hotspot and online pairing remain available as fallbacks.
+
+
+## NEXUS 3.0 Connection Engine — nine experimental experiences
+
+Open `/nexus-engine.html` for the dedicated connection lab. It groups nine ideas into three signal-based pairing experiments and six advanced connection experiences:
+
+1. **ECHOWEAVE** — audible tone output and an opt-in microphone level test.
+2. **LIGHTWEAVE** — timed optical screen sequence.
+3. **TWINSYNC** — opt-in local motion-sensor challenge.
+4. **PULSEBRIDGE** — one-time phrase plus a short audible pulse.
+5. **PHOTONLINK** — animated visual pattern.
+6. **MOTIONKEY** — local motion sample and comparison code.
+7. **NEARFIELD MAP** — opt-in Web Bluetooth device picker where supported.
+8. **PORTALCAST** — named invitation link that still routes recipients through standard NEXUS pairing and host approval.
+9. **SYNAPSE GRID** — browser capability scan and suggested device role.
+
+These are browser-side prototypes, not nine completed independent network transports. Audio and optical prototypes do not yet decode a remote device's signal into WebRTC pairing; motion samples are local and are not remote authentication; Bluetooth discovery is not a generic Bluetooth data tunnel. PortalCast invitations do not bypass pairing approval, and Synapse roles do not grant operating-system control. The page explicitly distinguishes these limits and links to standard online, QR and local offer/answer pairing for real data transfer.
+
+All sensor use is user-initiated. Microphone streams are stopped immediately after the local level check; motion samples remain in page memory; no audio/video/motion data is uploaded by these prototypes. Camera decoding, robust error correction, remote handshake verification and cross-device testing remain future engineering work. HTTPS, browser support and explicit permission are required where applicable. The service-worker cache includes the new page and assets.
