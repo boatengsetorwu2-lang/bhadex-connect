@@ -1,5 +1,5 @@
-const CACHE_NAME = "bhadex-nexus-ideas-v7";
-const APP_SHELL = ["/", "/styles.css", "/app.js", "/feature-studio.js", "/mesh-client.js", "/manifest.webmanifest", "/qrcode.min.js", "/index.html", "/connect.html", "/tools.html", "/offline.html", "/history.html", "/innovations.html", "/future-lab.html", "/next-dimension.html", "/help.html", "/orbit.html", "/orbit.css", "/orbit.js", "/connection-options.css", "/connection-options.js", "/nexus-engine.html", "/nexus-engine.css", "/nexus-engine.js"];
+const CACHE_NAME = "bhadex-nexus-connection-pages-v8";
+const APP_SHELL = ["/", "/styles.css", "/app.js", "/feature-studio.js", "/mesh-client.js", "/manifest.webmanifest", "/qrcode.min.js", "/index.html", "/connect.html", "/tools.html", "/offline.html", "/history.html", "/innovations.html", "/future-lab.html", "/next-dimension.html", "/help.html", "/orbit.html", "/orbit.css", "/orbit.js", "/connection-options.css", "/connection-options.js", "/online-pairing.html", "/qr-pairing.html", "/same-wifi.html", "/phone-hotspot.html", "/ethernet-usb.html", "/bluetooth-discovery.html", "/nfc-pairing.html", "/echoweave.html", "/lightweave.html", "/twinsync.html", "/pulsebridge.html", "/photonlink.html", "/motionkey.html", "/nearfield-map.html", "/portalcast.html", "/synapse-grid.html", "/nexus-engine.html", "/nexus-engine.css", "/nexus-engine.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
