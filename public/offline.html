@@ -7,6 +7,7 @@
   <meta name="description" content="Connect your phone and computer with BHADEX CONNECT.">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/connection-options.css">
   <title>Offline connection | BHADEX NEXUS</title>
 </head>
 <body data-page="offline">
@@ -274,6 +275,34 @@
         <p class="transfer-note">Multi-device and multi-camera concepts require a future server and session architecture upgrade. Every camera feed and workflow action must be approved by its device owner.</p>
       </section>
       <section class="section how-section" id="how-it-works"><div class="section-heading"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>How it works</h2></div></div><div class="steps"><div><span>1</span><h3>Open BHADEX CONNECT</h3><p>Open the website on both devices.</p></div><div><span>2</span><h3>Create or enter a code</h3><p>Use a temporary six-digit pairing code.</p></div><div><span>3</span><h3>Approve the request</h3><p>Confirm the other device before pairing.</p></div><div><span>4</span><h3>Start sharing</h3><p>Use supported tools as they become available.</p></div></div></section>
+      <section class="section nexus-connector-section" id="nearby-connectors">
+        <div class="section-heading"><div><div class="eyebrow">NEXUS CONNECTION LAB</div><h2>Three more ways to connect</h2><p>Choose a nearby-device assist or a wired local-network route. Your existing online, Wi-Fi, hotspot and QR methods remain available.</p></div><span class="tag">Experimental · Browser dependent</span></div>
+        <div class="connector-grid">
+          <article class="connector-card">
+            <div class="connector-symbol">ᛒ</div><div class="card-kicker">NEARBY DISCOVERY</div><h3>Bluetooth assist</h3>
+            <p>Ask the browser to discover a nearby Bluetooth device. This is discovery only; it does not create a general Bluetooth data tunnel.</p>
+            <button class="primary-btn" id="nexusBluetoothScan" type="button">Find Bluetooth devices</button>
+            <p class="connector-status" id="nexusBluetoothStatus" role="status" aria-live="polite">Checking browser support…</p>
+          </article>
+          <article class="connector-card">
+            <div class="connector-symbol">⌁</div><div class="card-kicker">TAP TO EXCHANGE</div><h3>NFC tap-to-pair</h3>
+            <p>On supported Android browsers, write or read a temporary NEXUS pairing code using NFC. Then complete the normal approved pairing flow.</p>
+            <label for="nexusNfcCode">Temporary six-digit pairing code</label>
+            <input id="nexusNfcCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Enter pairing code">
+            <div class="connector-actions"><button class="primary-btn" id="nexusNfcWrite" type="button">Write to NFC tag</button><button class="secondary-btn" id="nexusNfcRead" type="button">Read NFC tag</button></div>
+            <p class="connector-status" id="nexusNfcStatus" role="status" aria-live="polite">NFC needs a supported browser, HTTPS and a user tap. NFC exchanges the code only.</p>
+          </article>
+          <article class="connector-card">
+            <div class="connector-symbol">⌗</div><div class="card-kicker">WIRED / LOCAL NETWORK</div><h3>Ethernet & USB tethering</h3>
+            <p>Connect the computer and phone through Ethernet or USB tethering, then use NEXUS local QR/manual pairing on that shared network.</p>
+            <ul class="connector-checklist"><li>Enable USB tethering or connect both devices to the same Ethernet/LAN.</li><li>Open NEXUS on both devices.</li><li>Use Offline Connection to exchange the offer and answer.</li></ul>
+            <button class="secondary-btn" id="nexusWiredCheck" type="button">Check wired browser support</button>
+            <p class="connector-status" id="nexusWiredStatus" role="status" aria-live="polite">Wired networking uses the device's normal network interface; USB tethering may appear as a local network.</p>
+          </article>
+        </div>
+        <p class="transfer-note">Compatibility varies. Bluetooth discovery and NFC are optional browser features, not universal transports. USB serial/USB device APIs are not used as a general phone-to-PC data channel. All pairing remains user-initiated and approved.</p>
+      </section>
+
       <footer><a class="brand footer-brand" href="/"><span class="brand-mark">B</span><span>BHADEX <small>CONNECT</small></span></a><span>Private connections. Your permission. Your control.</span><span>© <span id="year"></span> BHADEX CONNECT</span></footer>
     </main>
   </div>
@@ -282,5 +311,6 @@
   <script src="/app.js"></script>
   <script src="/feature-studio.js"></script>
   <script src="/mesh-client.js"></script>
+  <script src="/connection-options.js"></script>
 </body>
 </html>

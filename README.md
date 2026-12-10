@@ -249,3 +249,11 @@ Open `/orbit.html`. For live peer transfer, keep the main NEXUS workspace open i
 - Offline mode preserves local work; it does not guarantee queued peer delivery.
 - Browser camera, microphone and screen sharing still require fresh user action and permission.
 - Cross-device operation requires an active approved connection and supported browser APIs. Test on the target phone and PC browsers.
+
+
+## BHADEX NEXUS — Bluetooth, NFC and wired connection assists
+
+- **Bluetooth assist:** the Connect and Offline pages can request browser Web Bluetooth device discovery on secure, compatible browsers. This is discovery only; it does not establish a general Bluetooth data channel. Continue with the normal approved NEXUS pairing flow.
+- **NFC tap-to-pair:** on browsers exposing Web NFC (primarily compatible Android Chromium devices), users can write a temporary six-digit NEXUS pairing code to an NFC tag or read one from a tag. The received code is placed into the normal pairing form for user review. NFC is a code-exchange convenience, not the transport for files, video or chat.
+- **Wired / Ethernet / USB tethering:** connect both devices to the same LAN using Ethernet or enable USB tethering on the phone and connect the computer to that network. Then use Offline Connection's QR or manual WebRTC offer/answer flow. The browser cannot reliably identify which physical network interface is in use. WebUSB/WebSerial are not treated as a generic phone-to-PC data tunnel.
+- These options are feature-detected and clearly disabled or explained where unsupported. HTTPS and user-initiated permission prompts are required where applicable. QR, manual exchange, Wi-Fi, hotspot and online pairing remain available as fallbacks.
