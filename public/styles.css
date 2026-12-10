@@ -236,3 +236,22 @@ input,textarea,select{max-width:100%}footer{border-top:1px solid var(--line);mar
 
 
 .mesh-feature-card{grid-column:1/-1}.mesh-video-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.mesh-video-tile{min-width:0;padding:10px;border:1px solid rgba(84,216,255,.25);border-radius:12px;background:#07101d}.mesh-video-tile b{display:block;margin-bottom:7px;font-size:.85rem}.mesh-video-tile video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:8px}.mesh-chat-log{max-height:140px;overflow:auto;display:grid;gap:5px;padding-left:20px}.mesh-feature-card textarea{width:100%;padding:10px;background:#0a1220;color:#edf6ff;border:1px solid rgba(160,185,215,.25);border-radius:10px}.mesh-inline{display:flex;gap:8px;flex-wrap:wrap}.mesh-inline select{padding:9px;background:#0a1220;color:#edf6ff;border:1px solid rgba(160,185,215,.25);border-radius:9px}@media(max-width:760px){.mesh-feature-card{grid-column:auto}}
+
+
+/* Simple home screen: keep the first action obvious */
+body[data-page="overview"] .main > #connect{display:block!important;margin:18px 0 42px}
+body[data-page="overview"] .main > #features,
+body[data-page="overview"] .main > #offlinePanel,
+body[data-page="overview"] .main > #historyPanel,
+body[data-page="overview"] .main > #innovation,
+body[data-page="overview"] .main > #innovation20,
+body[data-page="overview"] .main > #innovation30Grid{display:none!important}
+.sidebar nav .nav-link[href="/orbit.html"],
+.sidebar nav .nav-link[href="/innovations.html"],
+.sidebar nav .nav-link[href="/future-lab.html"],
+.sidebar nav .nav-link[href="/next-dimension.html"],
+.sidebar nav .nav-link[href="/history.html"]{display:none!important}
+.sidebar nav{gap:8px}
+body[data-page="overview"] .welcome{min-height:300px;margin-bottom:18px}
+body[data-page="overview"] .welcome .hero-art{transform:scale(.82)}
+@media(max-width:560px){body[data-page="overview"] .welcome{padding:20px}body[data-page="overview"] .welcome .hero-art{min-height:170px;margin-top:-8px}}
